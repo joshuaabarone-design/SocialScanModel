@@ -4,7 +4,7 @@
 
 PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses OpenAI's GPT models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
 
-The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. Results are presented through a modern dashboard interface with data visualizations.
+The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. Users can optionally upload source files containing information about targets, and the system automatically extracts and follows URLs found in those files to gather additional context. Results are presented through a modern dashboard interface with data visualizations.
 
 ## User Preferences
 
@@ -43,7 +43,9 @@ Preferred communication style: Simple, everyday language.
 
 **API Structure**: RESTful endpoints with the following key routes:
 - `GET /api/agent/config` - Retrieves agent configuration from Supabase Storage
-- `POST /api/agent/search` - Executes GPT agent analysis on a target
+- `POST /api/agent/search` - Executes GPT agent analysis on a target (supports multipart/form-data for file uploads)
+- `GET /api/search-results` - Retrieves all search history
+- `GET /api/search-results/:id` - Retrieves specific search result by ID
 
 **Agent System**: 
 - OpenAI GPT integration for intelligent analysis
@@ -51,8 +53,15 @@ Preferred communication style: Simple, everyday language.
 - Structured JSON response schema for analysis results enforced via Zod validation
 - Fallback instructions if configuration is unavailable
 
+**File Upload and URL Processing**:
+- Multer middleware for handling file uploads (max 5MB)
+- Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
+- URL extraction using regex pattern matching
+- Parallel fetching of up to 5 URLs found in files (10-second timeout per URL)
+- URL content integrated into GPT analysis prompt
+
 **Data Validation**: Zod schemas for runtime type checking of:
-- Search requests (target type, name, additional info)
+- Search requests (target type, name, additional info, file content, extracted URLs)
 - Search results (personality, behavioral patterns, hobbies, demographics)
 - Agent configuration
 
