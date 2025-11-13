@@ -84,17 +84,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate request body
       const validatedData = searchRequestSchema.parse(requestData);
 
-      // Get agent configuration from Supabase
+      // Get agent configuration from Supabase (with fallback)
       const configText = await getAgentConfigFromStorage();
       
+      let agentInstructions: string;
+      
       if (!configText) {
-        return res.status(400).json({ 
-          error: "Agent configuration not found. Please configure Supabase credentials and upload 'agent-config.json' to your 'agent-configs' bucket." 
-        });
+        console.warn("Agent configuration not found in Supabase, using fallback instructions");
+        agentInstructions = "You are an expert psychological analyst specializing in behavioral profiling and personality assessment. Your task is to analyze individuals or organizations based on the information provided and generate comprehensive psychological profiles.\n\nWhen analyzing targets:\n- Consider personality traits, behavioral patterns, values, and motivations\n- Identify hobbies, interests, and lifestyle preferences\n- Assess demographic characteristics and professional tendencies\n- Base your analysis on both explicit information and implicit patterns\n- Provide specific, actionable insights rather than generic statements\n- Use evidence-based psychological frameworks when appropriate\n\nYour analysis should be thorough, nuanced, and grounded in the available data while acknowledging limitations.";
+      } else {
+        try {
+          const config = JSON.parse(configText);
+          agentInstructions = config.systemPrompt || config.instructions || config.prompt || "You are a helpful AI agent that analyzes social media presence.";
+        } catch (parseError) {
+          console.error("Error parsing agent config, using fallback:", parseError);
+          agentInstructions = "You are an expert psychological analyst specializing in behavioral profiling and personality assessment.";
+        }
       }
-
-      const config = JSON.parse(configText);
-      const agentInstructions = config.instructions || config.prompt || "You are a helpful AI agent that analyzes social media presence.";
 
       // Execute the agent search
       const searchResults = await executeAgentSearch(validatedData, agentInstructions);
