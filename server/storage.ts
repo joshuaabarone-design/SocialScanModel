@@ -1,37 +1,38 @@
-import { type User, type InsertUser } from "@shared/schema";
+import type { SearchResult, InsertSearchResult } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createSearchResult(result: InsertSearchResult): Promise<SearchResult>;
+  getSearchResult(id: string): Promise<SearchResult | undefined>;
+  getAllSearchResults(): Promise<SearchResult[]>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private searchResults: Map<string, SearchResult>;
 
   constructor() {
-    this.users = new Map();
+    this.searchResults = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createSearchResult(insertResult: InsertSearchResult): Promise<SearchResult> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result: SearchResult = {
+      ...insertResult,
+      id,
+      createdAt: new Date(),
+    };
+    this.searchResults.set(id, result);
+    return result;
+  }
+
+  async getSearchResult(id: string): Promise<SearchResult | undefined> {
+    return this.searchResults.get(id);
+  }
+
+  async getAllSearchResults(): Promise<SearchResult[]> {
+    return Array.from(this.searchResults.values()).sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+    );
   }
 }
 

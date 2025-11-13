@@ -1,15 +1,124 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { getAgentConfigFromStorage } from "./supabase";
+import { executeAgentSearch } from "./agent";
+import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Get agent configuration from Supabase storage
+  app.get("/api/agent/config", async (req, res) => {
+    try {
+      const config = await getAgentConfigFromStorage();
+      
+      if (!config) {
+        return res.status(404).json({ 
+          error: "Agent configuration not found. Either Supabase credentials are missing or 'agent-config.json' is not uploaded to your 'agent-configs' bucket." 
+        });
+      }
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+      try {
+        const parsedConfig = JSON.parse(config);
+        res.json(parsedConfig);
+      } catch (parseError) {
+        console.error("Error parsing agent config:", parseError);
+        return res.status(500).json({ error: "Invalid JSON in agent configuration file" });
+      }
+    } catch (error) {
+      console.error("Error fetching agent config:", error);
+      const errorMessage = error instanceof Error ? error.message : "Failed to fetch agent configuration";
+      res.status(400).json({ error: errorMessage });
+    }
+  });
+
+  // Execute agent search
+  app.post("/api/agent/search", async (req, res) => {
+    try {
+      // Check OpenAI configuration
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({ 
+          error: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
+        });
+      }
+
+      // Validate request body
+      const validatedData = searchRequestSchema.parse(req.body);
+
+      // Get agent configuration from Supabase
+      const configText = await getAgentConfigFromStorage();
+      
+      if (!configText) {
+        return res.status(400).json({ 
+          error: "Agent configuration not found. Please configure Supabase credentials and upload 'agent-config.json' to your 'agent-configs' bucket." 
+        });
+      }
+
+      const config = JSON.parse(configText);
+      const agentInstructions = config.instructions || config.prompt || "You are a helpful AI agent that analyzes social media presence.";
+
+      // Execute the agent search
+      const searchResults = await executeAgentSearch(validatedData, agentInstructions);
+
+      // Validate GPT response against schema
+      try {
+        searchResultDataSchema.parse(searchResults);
+      } catch (validationError) {
+        console.error("GPT response validation failed:", validationError);
+        return res.status(500).json({ 
+          error: "Invalid response format from AI agent",
+          details: validationError instanceof z.ZodError ? validationError.errors : undefined
+        });
+      }
+
+      // Store the results
+      const storedResult = await storage.createSearchResult({
+        targetType: validatedData.targetType,
+        targetName: validatedData.targetName,
+        results: searchResults,
+      });
+
+      res.json({
+        id: storedResult.id,
+        results: searchResults,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid request data", details: error.errors });
+      }
+      
+      console.error("Error executing agent search:", error);
+      res.status(500).json({ error: "Failed to execute agent search" });
+    }
+  });
+
+  // Get search result by ID
+  app.get("/api/search-results/:id", async (req, res) => {
+    try {
+      const result = await storage.getSearchResult(req.params.id);
+      
+      if (!result) {
+        return res.status(404).json({ error: "Search result not found" });
+      }
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching search result:", error);
+      res.status(500).json({ error: "Failed to fetch search result" });
+    }
+  });
+
+  // Get all search results (history)
+  app.get("/api/search-results", async (req, res) => {
+    try {
+      const results = await storage.getAllSearchResults();
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching search results:", error);
+      res.status(500).json({ error: "Failed to fetch search results" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }

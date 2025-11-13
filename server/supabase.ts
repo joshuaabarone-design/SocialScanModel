@@ -1,0 +1,62 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+let supabaseClient: SupabaseClient | null = null;
+
+function getSupabaseClient(): SupabaseClient {
+  if (supabaseClient) {
+    return supabaseClient;
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Missing Supabase credentials. Please set SUPABASE_URL and SUPABASE_ANON_KEY in your environment variables.');
+  }
+
+  supabaseClient = createClient(supabaseUrl, supabaseKey);
+  return supabaseClient;
+}
+
+export async function getAgentConfigFromStorage(filename: string = 'agent-config.json'): Promise<string | null> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .storage
+      .from('agent-configs')
+      .download(filename);
+
+    if (error) {
+      console.error('Error downloading agent config:', error);
+      return null;
+    }
+
+    const text = await data.text();
+    return text;
+  } catch (error) {
+    console.error('Error reading agent config:', error);
+    return null;
+  }
+}
+
+export async function uploadAgentConfig(config: string, filename: string = 'agent-config.json'): Promise<boolean> {
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase
+      .storage
+      .from('agent-configs')
+      .upload(filename, new Blob([config], { type: 'application/json' }), {
+        upsert: true,
+      });
+
+    if (error) {
+      console.error('Error uploading agent config:', error);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Error uploading agent config:', error);
+    return false;
+  }
+}

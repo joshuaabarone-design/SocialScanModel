@@ -1,18 +1,76 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// Agent configuration schema
+export const agentConfigs = pgTable("agent_configs", {
+  id: varchar("id").primaryKey(),
+  name: text("name").notNull(),
+  instructions: text("instructions").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertAgentConfigSchema = createInsertSchema(agentConfigs).omit({
+  id: true,
+  createdAt: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertAgentConfig = z.infer<typeof insertAgentConfigSchema>;
+export type AgentConfig = typeof agentConfigs.$inferSelect;
+
+// Search request schema
+export const searchRequestSchema = z.object({
+  targetType: z.enum(["person", "entity"]),
+  targetName: z.string().min(1, "Target name is required"),
+  additionalInfo: z.string().optional(),
+});
+
+export type SearchRequest = z.infer<typeof searchRequestSchema>;
+
+// Search result schema
+export const searchResults = pgTable("search_results", {
+  id: varchar("id").primaryKey(),
+  targetType: text("target_type").notNull(),
+  targetName: text("target_name").notNull(),
+  results: jsonb("results").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSearchResultSchema = createInsertSchema(searchResults).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSearchResult = z.infer<typeof insertSearchResultSchema>;
+export type SearchResult = typeof searchResults.$inferSelect;
+
+// Result data structure
+export const searchResultDataSchema = z.object({
+  personality: z.object({
+    traits: z.array(z.object({
+      trait: z.string(),
+      score: z.number(),
+      description: z.string(),
+    })),
+    type: z.string().optional(),
+    summary: z.string(),
+  }),
+  behavioral: z.object({
+    patterns: z.array(z.string()),
+    socialActivity: z.string(),
+    lifestyle: z.string(),
+  }),
+  hobbies: z.array(z.object({
+    name: z.string(),
+    confidence: z.number(),
+  })),
+  demographics: z.object({
+    ageRange: z.string().optional(),
+    location: z.string().optional(),
+    occupation: z.string().optional(),
+  }).optional(),
+  insights: z.array(z.string()),
+  confidence: z.number(),
+});
+
+export type SearchResultData = z.infer<typeof searchResultDataSchema>;

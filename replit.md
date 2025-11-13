@@ -1,0 +1,130 @@
+# PsyProfile - AI-Powered Social Media Analysis Tool
+
+## Overview
+
+PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses OpenAI's GPT models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
+
+The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. Results are presented through a modern dashboard interface with data visualizations.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React 18 with TypeScript using Vite as the build tool
+
+**Routing**: Wouter for lightweight client-side routing with the following key routes:
+- `/` and `/search` - Agent search interface
+- `/results/:id` - Individual analysis results display
+- `/history` - Search history listing
+
+**State Management**: 
+- TanStack Query (React Query) for server state management, data fetching, and caching
+- React hooks for local component state
+
+**UI Component System**:
+- Radix UI primitives for accessible, headless components
+- shadcn/ui component library with Tailwind CSS for styling
+- Custom design system based on Material Design principles combined with modern dashboard patterns
+- Typography: Inter for UI/body text, Space Grotesk for headers
+- Theme support with light/dark modes via context-based ThemeProvider
+
+**Design Pattern**: Component-driven architecture with clear separation between:
+- Page components (in `client/src/pages/`)
+- Reusable UI components (in `client/src/components/`)
+- shadcn/ui base components (in `client/src/components/ui/`)
+
+### Backend Architecture
+
+**Server Framework**: Express.js on Node.js
+
+**API Structure**: RESTful endpoints with the following key routes:
+- `GET /api/agent/config` - Retrieves agent configuration from Supabase Storage
+- `POST /api/agent/search` - Executes GPT agent analysis on a target
+
+**Agent System**: 
+- OpenAI GPT integration for intelligent analysis
+- Agent instructions dynamically loaded from Supabase Storage (`agent-config.json`)
+- Structured JSON response schema for analysis results enforced via Zod validation
+- Fallback instructions if configuration is unavailable
+
+**Data Validation**: Zod schemas for runtime type checking of:
+- Search requests (target type, name, additional info)
+- Search results (personality, behavioral patterns, hobbies, demographics)
+- Agent configuration
+
+**Data Storage Strategy**: 
+- In-memory storage (`MemStorage` class) for search results during runtime
+- No persistent database currently implemented (Drizzle ORM configured but not actively used)
+- Schema definitions exist in `shared/schema.ts` for PostgreSQL tables (agent_configs, search_results) indicating future database integration is planned
+
+### Key Architectural Decisions
+
+**Agent Configuration via Storage**:
+- **Problem**: Need flexible agent behavior without redeployment
+- **Solution**: Store agent instructions in Supabase Storage bucket (`agent-configs`)
+- **Rationale**: Enables non-technical users to modify analysis behavior; separates configuration from code; supports versioning
+- **Trade-offs**: Adds external dependency; requires Supabase credentials; potential single point of failure
+
+**In-Memory vs. Persistent Storage**:
+- **Current Choice**: In-memory storage implementation
+- **Rationale**: Simplifies initial development; reduces infrastructure dependencies
+- **Future Path**: Database schema defined for PostgreSQL via Drizzle ORM suggests migration to persistent storage is planned
+- **Trade-offs**: Data lost on server restart; not suitable for production without persistence layer
+
+**Monorepo Structure with Shared Types**:
+- **Pattern**: Shared schema definitions in `/shared` directory consumed by both client and server
+- **Benefit**: Single source of truth for data structures; type safety across full stack
+- **Implementation**: Zod schemas generate TypeScript types used throughout application
+
+**Component Library Strategy**:
+- **Choice**: shadcn/ui (copy-paste components) rather than packaged library
+- **Rationale**: Full control over component code; no additional bundle size; easy customization
+- **Trade-offs**: Manual updates required; more code to maintain locally
+
+## External Dependencies
+
+### Third-Party Services
+
+**Supabase**:
+- **Purpose**: Storage backend for agent configuration files
+- **Integration**: Supabase JS client library (`@supabase/supabase-js`)
+- **Configuration**: Requires `SUPABASE_URL` and `SUPABASE_ANON_KEY` environment variables
+- **Usage**: Storage bucket `agent-configs` contains `agent-config.json` with agent instructions
+
+**OpenAI**:
+- **Purpose**: GPT agent for psychological analysis
+- **Integration**: Official OpenAI Node.js SDK
+- **Configuration**: Requires `OPENAI_API_KEY` environment variable
+- **Usage**: Generates structured psychological profiles based on configurable system prompts
+
+### Database Infrastructure
+
+**Drizzle ORM**:
+- **Purpose**: Type-safe PostgreSQL database access layer
+- **Status**: Configured but not actively used (in-memory storage currently handles data)
+- **Schema**: Defined for `agent_configs` and `search_results` tables
+- **Future Use**: Migration path exists for persistent storage via `DATABASE_URL` environment variable
+
+**Neon Database**:
+- **Purpose**: Serverless PostgreSQL provider
+- **Package**: `@neondatabase/serverless` included in dependencies
+- **Status**: Configured as dialect in `drizzle.config.ts`
+
+### Key Libraries
+
+- **Validation**: Zod for schema validation and TypeScript type generation
+- **Date Handling**: date-fns for date formatting and manipulation
+- **HTTP Client**: Native fetch API with custom wrappers in `queryClient.ts`
+- **Styling**: Tailwind CSS with class-variance-authority for variant management
+- **Icons**: Lucide React for consistent icon set
+
+### Development Dependencies
+
+- **Build Tool**: Vite with React plugin
+- **Type Checking**: TypeScript with strict mode enabled
+- **Linting/Formatting**: Configured via tsconfig (not shown in files)
+- **Replit Integration**: Custom Vite plugins for development banner and cartographer
