@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, Search, Loader2, Brain } from "lucide-react";
+import { ArrowLeft, Search, Loader2, Brain, Upload, FileText } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AgentSearch() {
@@ -18,10 +18,30 @@ export default function AgentSearch() {
   const [targetType, setTargetType] = useState<"person" | "entity">("person");
   const [targetName, setTargetName] = useState("");
   const [additionalInfo, setAdditionalInfo] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const searchMutation = useMutation({
-    mutationFn: async (data: { targetType: string; targetName: string; additionalInfo?: string }) => {
-      const res = await apiRequest("POST", "/api/agent/search", data);
+    mutationFn: async (data: { targetType: string; targetName: string; additionalInfo?: string; file?: File }) => {
+      const formData = new FormData();
+      formData.append('targetType', data.targetType);
+      formData.append('targetName', data.targetName);
+      if (data.additionalInfo) {
+        formData.append('additionalInfo', data.additionalInfo);
+      }
+      if (data.file) {
+        formData.append('file', data.file);
+      }
+
+      const res = await fetch('/api/agent/search', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to execute search');
+      }
+
       return await res.json();
     },
     onSuccess: (data: any) => {
@@ -41,6 +61,21 @@ export default function AgentSearch() {
     },
   });
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File Too Large",
+          description: "File size must be less than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
   const handleSearch = () => {
     if (!targetName.trim()) {
       toast({
@@ -55,6 +90,7 @@ export default function AgentSearch() {
       targetType,
       targetName: targetName.trim(),
       additionalInfo: additionalInfo.trim() || undefined,
+      file: selectedFile || undefined,
     });
   };
 
@@ -154,6 +190,60 @@ export default function AgentSearch() {
                 />
                 <p className="text-xs text-muted-foreground">
                   This helps the AI agent provide more targeted analysis
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="file-upload">Upload Source File (Optional)</Label>
+                <div className="border-2 border-dashed rounded-md p-6 hover-elevate active-elevate-2 transition-colors">
+                  <input
+                    id="file-upload"
+                    type="file"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    accept=".txt,.md,.json,.csv"
+                    data-testid="input-file-upload"
+                  />
+                  <label 
+                    htmlFor="file-upload" 
+                    className="flex flex-col items-center gap-2 cursor-pointer"
+                  >
+                    {selectedFile ? (
+                      <>
+                        <FileText className="h-8 w-8 text-primary" />
+                        <div className="text-center">
+                          <p className="font-medium">{selectedFile.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {(selectedFile.size / 1024).toFixed(2)} KB
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setSelectedFile(null);
+                          }}
+                        >
+                          Remove File
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-8 w-8 text-muted-foreground" />
+                        <div className="text-center">
+                          <p className="font-medium">Click to upload a file</p>
+                          <p className="text-xs text-muted-foreground">
+                            Text, Markdown, JSON, or CSV (max 5MB)
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </label>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  The agent will extract text and follow any URLs found in the file
                 </p>
               </div>
 
