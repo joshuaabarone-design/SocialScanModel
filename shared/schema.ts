@@ -23,6 +23,9 @@ export const searchRequestSchema = z.object({
   targetType: z.enum(["person", "entity"]),
   targetName: z.string().min(1, "Target name is required"),
   additionalInfo: z.string().optional(),
+  fileContent: z.string().optional(),
+  fileName: z.string().optional(),
+  extractedUrls: z.array(z.string()).optional(),
 });
 
 export type SearchRequest = z.infer<typeof searchRequestSchema>;

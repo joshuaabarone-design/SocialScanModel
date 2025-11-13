@@ -1,10 +1,19 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import multer from "multer";
 import { storage } from "./storage";
 import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
+import { extractTextFromFile, extractUrls, fetchMultipleUrls } from "./fileProcessor";
 import { z } from "zod";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get agent configuration from Supabase storage
@@ -32,8 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Execute agent search
-  app.post("/api/agent/search", async (req, res) => {
+  // Execute agent search with optional file upload
+  app.post("/api/agent/search", upload.single('file'), async (req, res) => {
     try {
       // Check OpenAI configuration
       if (!process.env.OPENAI_API_KEY) {
@@ -42,8 +51,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      let requestData = {
+        targetType: req.body.targetType,
+        targetName: req.body.targetName,
+        additionalInfo: req.body.additionalInfo,
+        fileContent: undefined as string | undefined,
+        fileName: undefined as string | undefined,
+        extractedUrls: undefined as string[] | undefined,
+      };
+
+      if (req.file) {
+        const fileContent = extractTextFromFile(req.file.buffer, req.file.originalname);
+        const urls = extractUrls(fileContent);
+        
+        let urlContents: Array<{ url: string; content: string; error?: string }> = [];
+        if (urls.length > 0) {
+          console.log(`Found ${urls.length} URLs in uploaded file, fetching content...`);
+          urlContents = await fetchMultipleUrls(urls);
+        }
+
+        requestData.fileContent = fileContent;
+        requestData.fileName = req.file.originalname;
+        requestData.extractedUrls = urlContents
+          .filter(u => u.content)
+          .map(u => `URL: ${u.url}\nContent: ${u.content.slice(0, 2000)}`);
+      }
+
       // Validate request body
-      const validatedData = searchRequestSchema.parse(req.body);
+      const validatedData = searchRequestSchema.parse(requestData);
 
       // Get agent configuration from Supabase
       const configText = await getAgentConfigFromStorage();

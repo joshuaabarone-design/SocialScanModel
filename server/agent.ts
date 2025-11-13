@@ -40,12 +40,20 @@ Return your analysis in the following JSON format:
   "confidence": number (0-100, overall confidence in the analysis)
 }`;
 
-  const userPrompt = `Analyze the following ${request.targetType}:
+  let userPrompt = `Analyze the following ${request.targetType}:
 
 Target: ${request.targetName}
-${request.additionalInfo ? `Additional Information: ${request.additionalInfo}` : ''}
+${request.additionalInfo ? `Additional Information: ${request.additionalInfo}` : ''}`;
 
-Please provide a comprehensive psychological and behavioral profile based on typical patterns and publicly available information about this ${request.targetType}.`;
+  if (request.fileContent) {
+    userPrompt += `\n\nUploaded File (${request.fileName}):\n${request.fileContent.slice(0, 5000)}`;
+  }
+
+  if (request.extractedUrls && request.extractedUrls.length > 0) {
+    userPrompt += `\n\nContent from URLs found in the file:\n${request.extractedUrls.join('\n\n---\n\n')}`;
+  }
+
+  userPrompt += `\n\nPlease provide a comprehensive psychological and behavioral profile based on the information provided above and typical patterns about this ${request.targetType}.`;
 
   try {
     const completion = await openai.chat.completions.create({
