@@ -6,9 +6,11 @@ import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
-import { downloadDocxFromStorage, listFilesInBucket, uploadAgentConfig } from "./supabase";
+import { downloadDocxFromStorage, listFilesInBucket, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
+import { extractUrls } from "./fileProcessor";
+import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
 import { z } from "zod";
 
 const upload = multer({
@@ -233,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const { documentText, bucketName, filePath, saveToSupabase = true } = req.body;
+      const { documentText, bucketName, filePath, saveToSupabase = true, fetchSources = true } = req.body;
 
       let textToAnalyze = documentText;
 
@@ -257,8 +259,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Generate agent definition using OpenAI
-      const agentDefinition = await buildAgentDefinitionFromDocument(textToAnalyze);
+      // Extract URLs from document
+      const urls = extractUrls(textToAnalyze);
+      console.log(`Found ${urls.length} URLs in document`);
+
+      let sourcesCache: SourcesCache | undefined;
+
+      // Fetch sources if requested and URLs exist
+      if (fetchSources && urls.length > 0) {
+        // Try to load existing sources cache first
+        const existingCache = await getSourcesCache();
+        
+        if (existingCache) {
+          console.log("Using existing sources cache from Supabase");
+          sourcesCache = existingCache;
+        } else {
+          console.log("No existing cache - fetching sources now (this may take a while)...");
+          
+          // Fetch sources from URLs
+          sourcesCache = await fetchMultipleSources(urls, 10);
+          
+          // Save sources cache to Supabase
+          await uploadSourcesCache(sourcesCache);
+          console.log("Sources cache saved to Supabase");
+        }
+      }
+
+      // Generate agent definition using OpenAI (with sources if available)
+      const agentDefinition = await buildAgentDefinitionFromDocument(textToAnalyze, sourcesCache);
 
       // Validate the generated definition
       if (!agentDefinition.name || !agentDefinition.description || !agentDefinition.systemPrompt) {
@@ -278,7 +306,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      res.json(agentDefinition);
+      res.json({
+        ...agentDefinition,
+        meta: {
+          urlsFound: urls.length,
+          sourcesFetched: sourcesCache ? Object.keys(sourcesCache).length : 0,
+          usedCache: !!existingCache,
+        }
+      });
     } catch (error) {
       console.error("Error generating agent definition:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to generate agent definition";

@@ -14,13 +14,31 @@ export interface AgentDefinition {
   risksAndLimits?: string[];
 }
 
-export async function buildAgentDefinitionFromDocument(documentText: string): Promise<AgentDefinition> {
-  const prompt = `You are designing an autonomous investigation agent based on a document.
+export async function buildAgentDefinitionFromDocument(
+  documentText: string,
+  sourcesCache?: { [url: string]: string }
+): Promise<AgentDefinition> {
+  
+  // Prepare sources summary for the prompt
+  let sourcesBlock = '';
+  if (sourcesCache && Object.keys(sourcesCache).length > 0) {
+    const limitedSources: { [url: string]: string } = {};
+    let count = 0;
+    for (const [url, text] of Object.entries(sourcesCache)) {
+      if (count >= 5) break;
+      limitedSources[url] = text.slice(0, 3000);
+      count++;
+    }
+    sourcesBlock = `\n\nFETCHED SOURCES (from URLs mentioned in document):\n${JSON.stringify(limitedSources, null, 2)}`;
+  }
+
+  const prompt = `You are designing an autonomous investigation agent based on a document${sourcesCache ? ' and its source materials' : ''}.
 
 The document below describes an investigation or analysis project.
+${sourcesCache ? 'You also have extra source material fetched from URLs mentioned in the document.' : ''}
 
 Your job:
-- Extract the purpose, scope, risks, methods, rules, and tasks from the document
+- Extract the purpose, scope, risks, methods, rules, and tasks from the ${sourcesCache ? 'document AND sources' : 'document'}
 - Create a comprehensive AI agent configuration
 - Generate a detailed system prompt that the agent will use
 
@@ -33,23 +51,23 @@ Return ONLY valid JSON with these keys:
 - "tasks": Array of strings describing what tasks the agent can perform
 - "risksAndLimits": Array of strings describing ethical boundaries and limitations
 
-Document content (first 15,000 characters):
+MAIN DOCUMENT (first 15,000 characters):
 ---
 ${documentText.slice(0, 15000)}
----
+---${sourcesBlock}
 
 Important: The systemPrompt should be comprehensive and include:
 1. The agent's role and expertise
 2. What it analyzes and how
 3. Specific guidelines for output format
 4. Ethical considerations and limitations
-5. Any domain-specific knowledge from the document
+5. Any domain-specific knowledge from the document${sourcesCache ? ' and sources' : ''}
 `;
 
   const systemMessage = `You are an expert at designing AI agent configurations. 
 You create detailed, well-structured system prompts that define agent behavior.
 Output ONLY valid JSON matching the exact schema requested.
-Make the systemPrompt field particularly detailed and actionable.`;
+Make the systemPrompt field particularly detailed and actionable.${sourcesCache ? ' Use both the document and fetched sources to create a deep, well-informed agent.' : ''}`;
 
   try {
     const completion = await openai.chat.completions.create({

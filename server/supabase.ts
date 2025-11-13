@@ -101,3 +101,49 @@ export async function listFilesInBucket(bucketName: string, folder: string = '')
     return null;
   }
 }
+
+export async function uploadSourcesCache(sourcesCache: any, filename: string = 'sources-cache.json'): Promise<boolean> {
+  try {
+    const supabase = getSupabaseClient();
+    const cacheJson = JSON.stringify(sourcesCache, null, 2);
+    
+    const { error } = await supabase
+      .storage
+      .from('agent-configs')
+      .upload(filename, new Blob([cacheJson], { type: 'application/json' }), {
+        upsert: true,
+      });
+
+    if (error) {
+      console.error('Error uploading sources cache:', error);
+      return false;
+    }
+
+    console.log(`Sources cache uploaded as ${filename}`);
+    return true;
+  } catch (error) {
+    console.error('Error uploading sources cache:', error);
+    return false;
+  }
+}
+
+export async function getSourcesCache(filename: string = 'sources-cache.json'): Promise<any | null> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .storage
+      .from('agent-configs')
+      .download(filename);
+
+    if (error) {
+      console.log('No existing sources cache found');
+      return null;
+    }
+
+    const text = await data.text();
+    return JSON.parse(text);
+  } catch (error) {
+    console.log('Error reading sources cache:', error);
+    return null;
+  }
+}
