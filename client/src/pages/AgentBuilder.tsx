@@ -19,6 +19,11 @@ interface AgentDefinition {
   behaviorRules?: string[];
   tasks?: string[];
   risksAndLimits?: string[];
+  meta?: {
+    urlsFound: number;
+    sourcesFetched: number;
+    usedCache: boolean;
+  };
 }
 
 export default function AgentBuilder() {
@@ -42,9 +47,12 @@ export default function AgentBuilder() {
     },
     onSuccess: (data: AgentDefinition) => {
       setGeneratedAgent(data);
+      const sourcesMsg = data.meta 
+        ? ` Found ${data.meta.urlsFound} URLs, fetched ${data.meta.sourcesFetched} sources${data.meta.usedCache ? ' (from cache)' : ''}.`
+        : '';
       toast({
         title: "Agent Generated!",
-        description: "Agent definition created and saved to Supabase.",
+        description: `Agent definition created and saved to Supabase.${sourcesMsg}`,
       });
     },
     onError: (error: Error) => {
@@ -107,6 +115,7 @@ export default function AgentBuilder() {
             <h2 className="text-xl font-semibold mb-2">Auto-Generate Agent from Document</h2>
             <p className="text-muted-foreground">
               Upload a Word document to Supabase Storage, then generate an AI agent definition automatically using GPT.
+              The system will extract URLs from the document, fetch and cache source materials, and use both to create a comprehensive agent.
             </p>
           </div>
 
@@ -186,6 +195,28 @@ export default function AgentBuilder() {
                   {generatedAgent.description}
                 </p>
               </div>
+
+              {generatedAgent.meta && (
+                <div className="bg-muted/50 rounded-lg p-4">
+                  <Label className="text-sm font-medium mb-2 block">Source Analysis</Label>
+                  <div className="grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">URLs Found</p>
+                      <p className="font-semibold" data-testid="text-urls-found">{generatedAgent.meta.urlsFound}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Sources Fetched</p>
+                      <p className="font-semibold" data-testid="text-sources-fetched">{generatedAgent.meta.sourcesFetched}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Cache Status</p>
+                      <p className="font-semibold" data-testid="text-cache-status">
+                        {generatedAgent.meta.usedCache ? 'Used Cache' : 'Newly Fetched'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <Label className="text-sm font-medium">System Prompt</Label>
