@@ -57,8 +57,7 @@ Preferred communication style: Simple, everyday language.
 - Multer middleware for handling file uploads (max 5MB)
 - Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
 - URL extraction using regex pattern matching
-- Parallel fetching of up to 5 URLs found in files (10-second timeout per URL)
-- URL content integrated into GPT analysis prompt
+- Extracted URLs are passed to GPT as source citations (URLs are not fetched for security reasons)
 
 **Data Validation**: Zod schemas for runtime type checking of:
 - Search requests (target type, name, additional info, file content, extracted URLs)

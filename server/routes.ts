@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
-import { extractTextFromFile, extractUrls, fetchMultipleUrls } from "./fileProcessor";
+import { extractTextFromFile, extractUrls } from "./fileProcessor";
 import { z } from "zod";
 
 const upload = multer({
@@ -62,19 +62,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (req.file) {
         const fileContent = extractTextFromFile(req.file.buffer, req.file.originalname);
+        
+        const maxFileSize = 100000;
+        if (fileContent.length > maxFileSize) {
+          return res.status(400).json({
+            error: `File content too large. Maximum ${maxFileSize} characters allowed, got ${fileContent.length} characters.`
+          });
+        }
+        
         const urls = extractUrls(fileContent);
         
-        let urlContents: Array<{ url: string; content: string; error?: string }> = [];
         if (urls.length > 0) {
-          console.log(`Found ${urls.length} URLs in uploaded file, fetching content...`);
-          urlContents = await fetchMultipleUrls(urls);
+          console.log(`Found ${urls.length} URL(s) in uploaded file as source citations`);
         }
 
         requestData.fileContent = fileContent;
         requestData.fileName = req.file.originalname;
-        requestData.extractedUrls = urlContents
-          .filter(u => u.content)
-          .map(u => `URL: ${u.url}\nContent: ${u.content.slice(0, 2000)}`);
+        requestData.extractedUrls = urls;
       }
 
       // Validate request body

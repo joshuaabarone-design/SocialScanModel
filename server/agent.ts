@@ -50,7 +50,7 @@ ${request.additionalInfo ? `Additional Information: ${request.additionalInfo}` :
   }
 
   if (request.extractedUrls && request.extractedUrls.length > 0) {
-    userPrompt += `\n\nContent from URLs found in the file:\n${request.extractedUrls.join('\n\n---\n\n')}`;
+    userPrompt += `\n\nSource Citations (URLs found in the file):\n${request.extractedUrls.map((url, i) => `${i + 1}. ${url}`).join('\n')}`;
   }
 
   userPrompt += `\n\nPlease provide a comprehensive psychological and behavioral profile based on the information provided above and typical patterns about this ${request.targetType}.`;

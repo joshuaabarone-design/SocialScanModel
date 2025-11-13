@@ -243,7 +243,7 @@ export default function AgentSearch() {
                   </label>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  The agent will extract text and follow any URLs found in the file
+                  The agent will extract text and use any URLs found as source citations
                 </p>
               </div>
 
