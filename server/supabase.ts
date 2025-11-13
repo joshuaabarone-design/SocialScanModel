@@ -60,3 +60,44 @@ export async function uploadAgentConfig(config: string, filename: string = 'agen
     return false;
   }
 }
+
+export async function downloadDocxFromStorage(bucketName: string, filePath: string): Promise<Buffer | null> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .storage
+      .from(bucketName)
+      .download(filePath);
+
+    if (error) {
+      console.error('Error downloading document:', error);
+      return null;
+    }
+
+    const arrayBuffer = await data.arrayBuffer();
+    return Buffer.from(arrayBuffer);
+  } catch (error) {
+    console.error('Error reading document:', error);
+    return null;
+  }
+}
+
+export async function listFilesInBucket(bucketName: string, folder: string = ''): Promise<any[] | null> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await supabase
+      .storage
+      .from(bucketName)
+      .list(folder);
+
+    if (error) {
+      console.error('Error listing files:', error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error listing files:', error);
+    return null;
+  }
+}

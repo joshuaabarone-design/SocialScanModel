@@ -6,6 +6,9 @@ import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
+import { downloadDocxFromStorage, listFilesInBucket, uploadAgentConfig } from "./supabase";
+import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
+import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { z } from "zod";
 
 const upload = multer({
@@ -161,6 +164,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching search results:", error);
       res.status(500).json({ error: "Failed to fetch search results" });
+    }
+  });
+
+  // List files in a Supabase storage bucket
+  app.get("/api/supabase/buckets/:bucketName/files", async (req, res) => {
+    try {
+      const { bucketName } = req.params;
+      const folder = req.query.folder as string || '';
+      
+      const files = await listFilesInBucket(bucketName, folder);
+      
+      if (!files) {
+        return res.status(404).json({ error: "Could not list files in bucket" });
+      }
+
+      res.json({ files });
+    } catch (error) {
+      console.error("Error listing files:", error);
+      res.status(500).json({ error: "Failed to list files" });
+    }
+  });
+
+  // Download and parse a Word document from Supabase
+  app.post("/api/supabase/parse-document", async (req, res) => {
+    try {
+      const { bucketName, filePath } = req.body;
+
+      if (!bucketName || !filePath) {
+        return res.status(400).json({ error: "bucketName and filePath are required" });
+      }
+
+      // Download document from Supabase
+      const buffer = await downloadDocxFromStorage(bucketName, filePath);
+      
+      if (!buffer) {
+        return res.status(404).json({ error: "Document not found in Supabase storage" });
+      }
+
+      // Extract text from Word document
+      const rawText = await extractTextFromDocx(buffer);
+      const cleanedText = cleanDocumentText(rawText);
+
+      res.json({
+        text: cleanedText,
+        characterCount: cleanedText.length,
+        wordCount: cleanedText.split(/\s+/).length,
+      });
+    } catch (error) {
+      console.error("Error parsing document:", error);
+      res.status(500).json({ error: "Failed to parse document" });
+    }
+  });
+
+  // Generate agent definition from document text
+  app.post("/api/agent/generate-definition", async (req, res) => {
+    try {
+      const { documentText, bucketName, filePath } = req.body;
+
+      let textToAnalyze = documentText;
+
+      // If bucket and file path provided, download and parse the document
+      if (!documentText && bucketName && filePath) {
+        const buffer = await downloadDocxFromStorage(bucketName, filePath);
+        
+        if (!buffer) {
+          return res.status(404).json({ error: "Document not found in Supabase storage" });
+        }
+
+        const rawText = await extractTextFromDocx(buffer);
+        textToAnalyze = cleanDocumentText(rawText);
+      }
+
+      if (!textToAnalyze) {
+        return res.status(400).json({ error: "Either documentText or bucketName+filePath must be provided" });
+      }
+
+      // Generate agent definition using OpenAI
+      const agentDefinition = await buildAgentDefinitionFromDocument(textToAnalyze);
+
+      // Optionally save to Supabase as agent-config.json
+      const shouldSave = req.body.saveToSupabase !== false;
+      if (shouldSave) {
+        const configJson = JSON.stringify(agentDefinition, null, 2);
+        await uploadAgentConfig(configJson);
+      }
+
+      res.json(agentDefinition);
+    } catch (error) {
+      console.error("Error generating agent definition:", error);
+      res.status(500).json({ error: "Failed to generate agent definition" });
     }
   });
 
