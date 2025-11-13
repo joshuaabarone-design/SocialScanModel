@@ -52,6 +52,11 @@ Preferred communication style: Simple, everyday language.
 - Agent instructions dynamically loaded from Supabase Storage (`agent-config.json`)
 - Structured JSON response schema for analysis results enforced via Zod validation
 - Fallback instructions if configuration is unavailable
+- **Auto-generate agent definitions from Word documents** (.docx files in Supabase Storage)
+  - Downloads and parses .docx files using mammoth library
+  - Uses GPT-4o-mini to analyze document and extract agent configuration
+  - Automatically creates structured agent definitions with system prompts, knowledge scope, behavior rules, tasks, and risk limits
+  - Saves generated configuration directly to Supabase as agent-config.json
 
 **File Upload and URL Processing**:
 - Multer middleware for handling file uploads (max 5MB)

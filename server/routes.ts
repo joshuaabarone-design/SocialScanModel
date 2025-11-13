@@ -220,7 +220,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate agent definition from document text
   app.post("/api/agent/generate-definition", async (req, res) => {
     try {
-      const { documentText, bucketName, filePath } = req.body;
+      // Check required credentials
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(400).json({ 
+          error: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
+        });
+      }
+
+      if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+        return res.status(400).json({ 
+          error: "Supabase credentials not configured. Please set SUPABASE_URL and SUPABASE_ANON_KEY in environment variables." 
+        });
+      }
+
+      const { documentText, bucketName, filePath, saveToSupabase = true } = req.body;
 
       let textToAnalyze = documentText;
 
@@ -229,7 +242,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const buffer = await downloadDocxFromStorage(bucketName, filePath);
         
         if (!buffer) {
-          return res.status(404).json({ error: "Document not found in Supabase storage" });
+          return res.status(404).json({ 
+            error: `Document not found in Supabase storage. Bucket: '${bucketName}', Path: '${filePath}'` 
+          });
         }
 
         const rawText = await extractTextFromDocx(buffer);
@@ -237,23 +252,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (!textToAnalyze) {
-        return res.status(400).json({ error: "Either documentText or bucketName+filePath must be provided" });
+        return res.status(400).json({ 
+          error: "Either documentText or bucketName+filePath must be provided" 
+        });
       }
 
       // Generate agent definition using OpenAI
       const agentDefinition = await buildAgentDefinitionFromDocument(textToAnalyze);
 
-      // Optionally save to Supabase as agent-config.json
-      const shouldSave = req.body.saveToSupabase !== false;
-      if (shouldSave) {
+      // Validate the generated definition
+      if (!agentDefinition.name || !agentDefinition.description || !agentDefinition.systemPrompt) {
+        console.error("Invalid agent definition generated:", agentDefinition);
+        return res.status(500).json({ 
+          error: "Generated agent definition is invalid - missing required fields" 
+        });
+      }
+
+      // Save to Supabase as agent-config.json if requested
+      if (saveToSupabase) {
         const configJson = JSON.stringify(agentDefinition, null, 2);
-        await uploadAgentConfig(configJson);
+        const uploadSuccess = await uploadAgentConfig(configJson);
+        
+        if (!uploadSuccess) {
+          console.warn("Failed to upload agent config to Supabase, but continuing");
+        }
       }
 
       res.json(agentDefinition);
     } catch (error) {
       console.error("Error generating agent definition:", error);
-      res.status(500).json({ error: "Failed to generate agent definition" });
+      const errorMessage = error instanceof Error ? error.message : "Failed to generate agent definition";
+      res.status(500).json({ error: errorMessage });
     }
   });
 
