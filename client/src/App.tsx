@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import AgentSearch from "@/pages/AgentSearch";
 import SearchResults from "@/pages/SearchResults";
 import SearchHistory from "@/pages/SearchHistory";
+import AgentBuilder from "@/pages/AgentBuilder";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/search" component={AgentSearch} />
       <Route path="/results/:id" component={SearchResults} />
       <Route path="/history" component={SearchHistory} />
+      <Route path="/agent-builder" component={AgentBuilder} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,270 @@
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { ArrowLeft, FileText, Loader2, Sparkles, Download } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
+
+interface AgentDefinition {
+  name: string;
+  description: string;
+  systemPrompt: string;
+  knowledgeScope?: string[];
+  behaviorRules?: string[];
+  tasks?: string[];
+  risksAndLimits?: string[];
+}
+
+export default function AgentBuilder() {
+  const { toast } = useToast();
+  const [bucketName, setBucketName] = useState("");
+  const [filePath, setFilePath] = useState("");
+  const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
+
+  const generateMutation = useMutation({
+    mutationFn: async (data: { bucketName: string; filePath: string }) => {
+      const response = await apiRequest(
+        'POST',
+        '/api/agent/generate-definition',
+        {
+          bucketName: data.bucketName,
+          filePath: data.filePath,
+          saveToSupabase: true,
+        }
+      );
+      return await response.json();
+    },
+    onSuccess: (data: AgentDefinition) => {
+      setGeneratedAgent(data);
+      toast({
+        title: "Agent Generated!",
+        description: "Agent definition created and saved to Supabase.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Generation Failed",
+        description: error.message || "Failed to generate agent definition",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGenerate = () => {
+    if (!bucketName.trim() || !filePath.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please provide both bucket name and file path",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    generateMutation.mutate({ bucketName, filePath });
+  };
+
+  const downloadConfig = () => {
+    if (!generatedAgent) return;
+
+    const configJson = JSON.stringify(generatedAgent, null, 2);
+    const blob = new Blob([configJson], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'agent-config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-back">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-6 w-6 text-primary" />
+              <h1 className="text-2xl font-bold">Agent Builder</h1>
+            </div>
+          </div>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8 max-w-5xl">
+        <Card className="p-6 mb-6">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold mb-2">Auto-Generate Agent from Document</h2>
+            <p className="text-muted-foreground">
+              Upload a Word document to Supabase Storage, then generate an AI agent definition automatically using GPT.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
+              <Input
+                id="bucketName"
+                data-testid="input-bucket"
+                value={bucketName}
+                onChange={(e) => setBucketName(e.target.value)}
+                placeholder="e.g., Source Files"
+                disabled={generateMutation.isPending}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                The name of your Supabase Storage bucket
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="filePath" data-testid="label-filepath">Document File Path</Label>
+              <Input
+                id="filePath"
+                data-testid="input-filepath"
+                value={filePath}
+                onChange={(e) => setFilePath(e.target.value)}
+                placeholder="e.g., WP Investigation People on Social Media.docx"
+                disabled={generateMutation.isPending}
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                The path to your .docx file in the bucket
+              </p>
+            </div>
+
+            <Button
+              onClick={handleGenerate}
+              disabled={generateMutation.isPending}
+              className="w-full"
+              data-testid="button-generate"
+            >
+              {generateMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Generating Agent...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Generate Agent Definition
+                </>
+              )}
+            </Button>
+          </div>
+        </Card>
+
+        {generatedAgent && (
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold" data-testid="text-agent-name">
+                {generatedAgent.name}
+              </h3>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadConfig}
+                data-testid="button-download"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download Config
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Description</Label>
+                <p className="text-sm text-muted-foreground" data-testid="text-description">
+                  {generatedAgent.description}
+                </p>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">System Prompt</Label>
+                <Textarea
+                  value={generatedAgent.systemPrompt}
+                  readOnly
+                  className="min-h-[200px] font-mono text-xs"
+                  data-testid="textarea-systemprompt"
+                />
+              </div>
+
+              {generatedAgent.knowledgeScope && generatedAgent.knowledgeScope.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium">Knowledge Scope</Label>
+                  <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                    {generatedAgent.knowledgeScope.map((item, i) => (
+                      <li key={i} data-testid={`text-knowledge-${i}`}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {generatedAgent.behaviorRules && generatedAgent.behaviorRules.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium">Behavior Rules</Label>
+                  <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                    {generatedAgent.behaviorRules.map((item, i) => (
+                      <li key={i} data-testid={`text-behavior-${i}`}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {generatedAgent.tasks && generatedAgent.tasks.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium">Tasks</Label>
+                  <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                    {generatedAgent.tasks.map((item, i) => (
+                      <li key={i} data-testid={`text-task-${i}`}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {generatedAgent.risksAndLimits && generatedAgent.risksAndLimits.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium">Risks & Limits</Label>
+                  <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                    {generatedAgent.risksAndLimits.map((item, i) => (
+                      <li key={i} data-testid={`text-risk-${i}`}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 p-4 bg-muted rounded-md">
+              <p className="text-sm text-muted-foreground">
+                ✓ This agent definition has been saved to Supabase as <code className="text-xs bg-background px-1 py-0.5 rounded">agent-config.json</code>
+              </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                The agent will now use these instructions when performing searches.
+              </p>
+            </div>
+          </Card>
+        )}
+
+        <Card className="p-6 mt-6">
+          <h3 className="font-semibold mb-2">How It Works</h3>
+          <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+            <li>Upload a Word document (.docx) to your Supabase Storage bucket</li>
+            <li>Enter the bucket name and file path above</li>
+            <li>Click "Generate Agent Definition" to analyze the document with GPT</li>
+            <li>GPT will extract the purpose, methods, tasks, and rules from your document</li>
+            <li>A comprehensive agent configuration is automatically created and saved</li>
+            <li>The agent will use these instructions when analyzing targets</li>
+          </ol>
+        </Card>
+      </main>
+    </div>
+  );
+}
