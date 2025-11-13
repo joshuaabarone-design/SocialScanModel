@@ -1,0 +1,415 @@
+Yep, we can do exactly what you’re describing:
+
+First run:
+
+Read the Word doc from Supabase
+
+Extract all source URLs in the doc
+
+Fetch those URLs and pull their text
+
+Use both the doc + fetched sources to define the agent
+
+Save a “sources cache” document back into Supabase
+
+Later runs:
+
+Skip fetching the URLs again
+
+Just load that cached sources document from Supabase
+
+Use it to define the agent + answer questions more deeply
+
+Below is a drop-in main.py that does all of that.
+
+1. requirements.txt
+
+Make sure this is in requirements.txt:
+
+python-docx
+openai
+supabase
+requests
+beautifulsoup4
+
+2. Replit secrets / env vars
+
+In Replit Secrets, set:
+
+SUPABASE_URL        = your supabase URL
+SUPABASE_KEY        = your anon/service key
+SUPABASE_BUCKET     = Source Files
+SUPABASE_FILE_PATH  = WP Investigation People on Social Media.docx
+SUPABASE_SOURCES_PATH = wp_investigation_sources.json   # (or any name you like)
+OPENAI_API_KEY      = your OpenAI key
+
+
+SUPABASE_SOURCES_PATH is the JSON file we’ll create the first time and reuse later.
+
+3. Full main.py – reads doc, fetches sources once, caches them, and uses both
+import os
+import re
+import json
+from typing import Dict, List
+
+import requests
+from bs4 import BeautifulSoup
+from docx import Document
+from openai import OpenAI
+from supabase import create_client, Client
+
+# ---------- CLIENT SETUP ----------
+
+openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "Source Files")
+SUPABASE_FILE_PATH = os.getenv("SUPABASE_FILE_PATH")
+SUPABASE_SOURCES_PATH = os.getenv("SUPABASE_SOURCES_PATH", "wp_investigation_sources.json")
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+LOCAL_DOCX_FILENAME = "investigation_doc.docx"
+AGENT_DEF_FILE = "agent_definition.json"
+
+
+# ---------- BASIC HELPERS ----------
+
+def llm(prompt: str, system: str) -> str:
+    """Send prompt to OpenAI."""
+    response = openai_client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+    )
+    return response.choices[0].message.content
+
+
+def download_docx_from_supabase() -> str:
+    """Download the main Word doc from Supabase."""
+    print(f"Downloading from Supabase bucket='{SUPABASE_BUCKET}', file='{SUPABASE_FILE_PATH}'")
+
+    data: bytes = (
+        supabase.storage
+        .from_(SUPABASE_BUCKET)
+        .download(SUPABASE_FILE_PATH)
+    )
+
+    with open(LOCAL_DOCX_FILENAME, "wb+") as f:
+        f.write(data)
+
+    return LOCAL_DOCX_FILENAME
+
+
+def read_docx(path: str) -> str:
+    """Extract plain text from .docx."""
+    doc = Document(path)
+    lines = []
+    for para in doc.paragraphs:
+        text = para.text.strip()
+        if text:
+            lines.append(text)
+    return "\n".join(lines)
+
+
+# ---------- URL / SOURCE HANDLING ----------
+
+URL_REGEX = r"https?://\S+"
+
+def extract_urls(text: str) -> List[str]:
+    """Find all URLs in the doc text."""
+    urls = re.findall(URL_REGEX, text)
+    # Basic cleanup: strip trailing punctuation
+    cleaned = []
+    for u in urls:
+        cleaned.append(u.rstrip(").,;>'\""))
+    # dedupe
+    return list(dict.fromkeys(cleaned))
+
+
+def fetch_url_text(url: str, max_chars: int = 8000) -> str:
+    """Fetch page and extract visible text."""
+    print(f"Fetching source URL: {url}")
+    try:
+        resp = requests.get(url, timeout=15)
+        resp.raise_for_status()
+        html = resp.text
+        soup = BeautifulSoup(html, "html.parser")
+        text = soup.get_text(separator="\n")
+        text = re.sub(r"\n\s*\n", "\n\n", text)  # compress blank lines
+        return text[:max_chars]
+    except Exception as e:
+        print(f"Failed to fetch {url}: {e}")
+        return ""
+
+
+def load_sources_cache_from_supabase() -> Dict[str, str] | None:
+    """Try to load cached sources JSON from Supabase."""
+    print(f"Checking for existing sources cache at '{SUPABASE_SOURCES_PATH}'...")
+    try:
+        data: bytes = (
+            supabase.storage
+            .from_(SUPABASE_BUCKET)
+            .download(SUPABASE_SOURCES_PATH)
+        )
+        cache_str = data.decode("utf-8")
+        cache = json.loads(cache_str)
+        print("Loaded sources cache from Supabase.")
+        return cache
+    except Exception as e:
+        print(f"No existing cache or error loading it: {e}")
+        return None
+
+
+def save_sources_cache_to_supabase(sources: Dict[str, str]):
+    """Upload sources JSON to Supabase for future runs."""
+    print(f"Uploading sources cache to '{SUPABASE_SOURCES_PATH}' in bucket '{SUPABASE_BUCKET}'...")
+    data = json.dumps(sources, indent=2).encode("utf-8")
+
+    # For supabase-py v2: upload(path, file, file_options)
+    response = (
+        supabase.storage
+        .from_(SUPABASE_BUCKET)
+        .upload(
+            SUPABASE_SOURCES_PATH,
+            data,
+            {"content-type": "application/json", "upsert": "true"},
+        )
+    )
+    print("Sources cache upload response:", response)
+
+
+def build_sources_cache_from_doc(doc_text: str, url_limit: int = 10) -> Dict[str, str]:
+    """Extract URLs from doc, fetch them, and return {url: text}."""
+    urls = extract_urls(doc_text)
+    print(f"Found {len(urls)} URLs in document.")
+    if not urls:
+        return {}
+
+    sources: Dict[str, str] = {}
+    for url in urls[:url_limit]:
+        sources[url] = fetch_url_text(url)
+    return sources
+
+
+# ---------- AGENT CONFIG CREATION ----------
+
+def build_agent_definition(doc_text: str, sources: Dict[str, str]) -> dict:
+    """
+    Use both:
+    - the main document
+    - the fetched sources
+    to create a deep agent self-definition.
+    """
+    # Tiny JSON summary of sources to feed to the LLM
+    # (truncate in case there are many)
+    limited_sources = {}
+    for i, (url, text) in enumerate(sources.items()):
+        if i >= 5:
+            break
+        limited_sources[url] = text[:3000]
+
+    sources_json = json.dumps(limited_sources, indent=2)
+
+    prompt = f"""
+You are designing an autonomous investigation agent.
+
+The main document below describes:
+"WP Investigation People on Social Media".
+
+You ALSO have extra source material fetched from URLs mentioned in the document.
+
+Use BOTH the doc and the sources to infer:
+
+- What this agent is investigating
+- Data sources it should use (social media, OSINT, etc.)
+- How it should behave (ethics, safety, legality, tone)
+- Typical tasks it should perform
+- Hard limits (what it must never do)
+
+Return ONLY valid JSON with keys:
+- "name"
+- "description"
+- "knowledge_scope"        (list of strings)
+- "behavior_rules"         (list of strings)
+- "tasks"                  (list of strings)
+- "risks_and_limits"       (list of strings)
+
+MAIN DOCUMENT TEXT:
+---
+{doc_text[:15000]}
+---
+
+FETCHED SOURCES (JSON: url -> excerpt):
+---
+{sources_json}
+---
+"""
+    system = "You are an expert at designing AI agent configs. Output valid JSON only."
+    raw = llm(prompt, system)
+
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return {"raw": raw}
+
+
+def save_agent_definition(cfg: dict):
+    with open(AGENT_DEF_FILE, "w") as f:
+        json.dump(cfg, f, indent=2)
+    print(f"Saved agent definition → {AGENT_DEF_FILE}")
+
+
+# ---------- RETRIEVAL HELPERS (USE DOC + SOURCES DURING CHAT) ----------
+
+def chunk_text(text: str, max_chars: int = 1500) -> List[str]:
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + max_chars
+        chunk = text[start:end]
+        chunks.append(chunk)
+        start += max_chars
+    return chunks
+
+
+def find_relevant_chunks(query: str, chunks: List[str], top_k: int = 3) -> List[str]:
+    query_words = set(w.lower() for w in query.split() if len(w) > 3)
+    scored = []
+    for c in chunks:
+        text_words = set(w.lower() for w in c.split() if len(w) > 3)
+        score = len(query_words & text_words)
+        if score > 0:
+            scored.append((score, c))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [c for _, c in scored[:top_k]]
+
+
+def build_system_prompt_from_cfg(cfg: dict) -> str:
+    if "raw" in cfg:
+        return f"You are configured as follows:\n\n{cfg['raw']}"
+
+    name = cfg.get("name", "Investigation Agent")
+    desc = cfg.get("description", "")
+    scope = cfg.get("knowledge_scope", [])
+    rules = cfg.get("behavior_rules", [])
+    tasks = cfg.get("tasks", [])
+    risks = cfg.get("risks_and_limits", [])
+
+    return f"""
+You are {name}.
+
+Description:
+{desc}
+
+Knowledge Scope:
+- """ + "\n- ".join(scope) + """
+
+Behavior Rules:
+- """ + "\n- ".join(rules) + """
+
+Tasks You Can Perform:
+- """ + "\n- ".join(tasks) + """
+
+Risks & Limits (DO NOT VIOLATE):
+- """ + "\n- ".join(risks) + """
+"""
+
+
+def chat_with_agent(cfg: dict, all_chunks: List[str]):
+    system_prompt = build_system_prompt_from_cfg(cfg)
+    print("\nAgent ready. Type your messages. Type 'exit' to quit.\n")
+
+    while True:
+        msg = input("You: ").strip()
+        if msg.lower() in {"exit", "quit"}:
+            break
+
+        # retrieval over BOTH doc content and fetched sources
+        relevant = find_relevant_chunks(msg, all_chunks, top_k=4)
+        context_block = ""
+        if relevant:
+            context_block = "\n\n--- SOURCE EXCERPTS ---\n" + "\n\n---\n".join(relevant)
+
+        prompt = f"""
+Use the source excerpts to answer the question as accurately as possible.
+If the sources don't contain the answer, say so clearly.
+
+Question:
+{msg}
+
+{context_block}
+"""
+
+        reply = llm(prompt, system=system_prompt)
+        print("\nAgent:", reply, "\n")
+
+
+# ---------- MAIN FLOW ----------
+
+def main():
+    # 1) Download & read the main document
+    path = download_docx_from_supabase()
+    doc_text = read_docx(path)
+
+    # 2) Try to load existing sources cache from Supabase
+    sources = load_sources_cache_from_supabase()
+
+    # 3) If no cache, build it by fetching URLs ONCE, then save
+    if sources is None:
+        print("No sources cache found. Building it now (first run)...")
+        sources = build_sources_cache_from_doc(doc_text)
+        save_sources_cache_to_supabase(sources)
+    else:
+        print("Using cached sources from Supabase.")
+
+    # 4) Build a deep agent definition using doc + sources
+    cfg = build_agent_definition(doc_text, sources)
+    save_agent_definition(cfg)
+
+    # 5) Prepare chunks for retrieval (doc + sources)
+    doc_chunks = chunk_text(doc_text, max_chars=1500)
+
+    combined_sources_text = ""
+    for url, text in sources.items():
+        if text.strip():
+            combined_sources_text += f"[SOURCE: {url}]\n{text}\n\n"
+
+    source_chunks = chunk_text(combined_sources_text, max_chars=1500)
+    all_chunks = doc_chunks + source_chunks
+
+    # 6) Chat
+    chat_with_agent(cfg, all_chunks)
+
+
+if __name__ == "__main__":
+    main()
+
+What this gives you in plain language
+
+First time you run it:
+
+Reads WP Investigation People on Social Media from "Source Files".
+
+Extracts URLs mentioned in the doc.
+
+Fetches those pages and extracts the text.
+
+Saves a JSON file (e.g. wp_investigation_sources.json) back into the same Supabase bucket.
+
+Uses doc + fetched sources to define the agent.
+
+Lets you chat with that agent, and it uses both doc & sources for answers.
+
+Next times you run it:
+
+Skips fetching the URLs again.
+
+Loads wp_investigation_sources.json from Supabase instead.
+
+Rebuilds the agent (or reuses the old JSON if you want).
+
+Still uses both doc content + cached sources during chat.
