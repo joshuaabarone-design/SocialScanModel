@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, FileText, Loader2, Sparkles, Download } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { ArrowLeft, FileText, Loader2, Sparkles, Download, RefreshCw } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
@@ -31,6 +31,12 @@ export default function AgentBuilder() {
   const [bucketName, setBucketName] = useState("Source Files");
   const [filePath, setFilePath] = useState("WP Investigation People on Social Media.docx");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
+
+  // List files in bucket
+  const { data: filesData, refetch: refetchFiles } = useQuery({
+    queryKey: ['/api/supabase/buckets', bucketName, 'files'],
+    enabled: false,
+  });
 
   const generateMutation = useMutation({
     mutationFn: async (data: { bucketName: string; filePath: string }) => {
@@ -141,7 +147,19 @@ export default function AgentBuilder() {
             </div>
 
             <div>
-              <Label htmlFor="filePath" data-testid="label-filepath">Document File Path</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="filePath" data-testid="label-filepath">Document File Path</Label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => refetchFiles()}
+                  data-testid="button-list-files"
+                  type="button"
+                >
+                  <RefreshCw className="h-3 w-3 mr-1" />
+                  Show Files
+                </Button>
+              </div>
               <Input
                 id="filePath"
                 data-testid="input-filepath"
@@ -153,6 +171,30 @@ export default function AgentBuilder() {
               <p className="text-xs text-muted-foreground mt-1">
                 Standard agent document file
               </p>
+              
+              {filesData && filesData.files && (
+                <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
+                  <p className="font-semibold mb-1">Files in "{bucketName}":</p>
+                  {filesData.files.length > 0 ? (
+                    <ul className="space-y-1">
+                      {filesData.files.map((file: any, idx: number) => (
+                        <li key={idx} className="flex items-center gap-2">
+                          <FileText className="h-3 w-3" />
+                          <button
+                            type="button"
+                            onClick={() => setFilePath(file.name)}
+                            className="text-primary hover:underline text-left"
+                          >
+                            {file.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted-foreground">No files found</p>
+                  )}
+                </div>
+              )}
             </div>
 
             <Button
