@@ -11,6 +11,7 @@ import AgentBuilder from "@/pages/AgentBuilder";
 import Connections from "@/pages/Connections";
 import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
+import DataDeletion from "@/pages/DataDeletion";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/connections" component={Connections} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
+      <Route path="/data-deletion" component={DataDeletion} />
       <Route component={NotFound} />
     </Switch>
   );
