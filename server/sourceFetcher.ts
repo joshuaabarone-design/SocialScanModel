@@ -1,4 +1,5 @@
 import { JSDOM } from 'jsdom';
+import { promises as dns } from 'dns';
 
 interface FetchedSource {
   url: string;
@@ -79,7 +80,7 @@ function isPrivateIPv6(ip: string): boolean {
   return false;
 }
 
-function isValidUrl(urlString: string): { valid: boolean; error?: string } {
+async function isValidUrl(urlString: string): Promise<{ valid: boolean; error?: string }> {
   try {
     const url = new URL(urlString);
     
@@ -105,7 +106,7 @@ function isValidUrl(urlString: string): { valid: boolean; error?: string } {
       return { valid: false, error: 'Internal domain access not allowed' };
     }
     
-    // Check if hostname is an IPv4 address
+    // Check if hostname is an IPv4 address (dotted quad)
     const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
     if (ipv4Regex.test(hostname)) {
       if (isPrivateIPv4(hostname)) {
@@ -113,7 +114,7 @@ function isValidUrl(urlString: string): { valid: boolean; error?: string } {
       }
     }
     
-    // Check if hostname is an IPv6 address (wrapped in brackets)
+    // Check if hostname is an IPv6 address
     if (hostname.includes(':')) {
       if (isPrivateIPv6(hostname)) {
         return { valid: false, error: 'Private IP address not allowed' };
@@ -125,6 +126,29 @@ function isValidUrl(urlString: string): { valid: boolean; error?: string } {
       return { valid: false, error: 'Metadata service access not allowed' };
     }
     
+    // Resolve hostname to IP addresses and check if any resolve to private ranges
+    try {
+      const addresses = await dns.resolve(hostname);
+      
+      for (const addr of addresses) {
+        // Check IPv4 addresses
+        if (addr.includes('.')) {
+          if (isPrivateIPv4(addr)) {
+            return { valid: false, error: 'Hostname resolves to private IP address' };
+          }
+        }
+        // Check IPv6 addresses
+        if (addr.includes(':')) {
+          if (isPrivateIPv6(addr)) {
+            return { valid: false, error: 'Hostname resolves to private IP address' };
+          }
+        }
+      }
+    } catch (dnsError) {
+      // If DNS resolution fails, block the URL to be safe
+      return { valid: false, error: 'DNS resolution failed or hostname unreachable' };
+    }
+    
     return { valid: true };
   } catch (error) {
     return { valid: false, error: 'Invalid URL format' };
@@ -132,7 +156,7 @@ function isValidUrl(urlString: string): { valid: boolean; error?: string } {
 }
 
 export async function fetchSourceUrl(url: string, maxChars: number = 8000): Promise<FetchedSource> {
-  const validation = isValidUrl(url);
+  const validation = await isValidUrl(url);
   if (!validation.valid) {
     console.warn(`Blocked URL: ${url} - ${validation.error}`);
     return {
