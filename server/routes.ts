@@ -6,7 +6,7 @@ import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
-import { downloadDocxFromStorage, listFilesInBucket, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
+import { downloadDocxFromStorage, listFilesInBucket, listBuckets, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
@@ -168,22 +168,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // List all Supabase storage buckets
+  app.get("/api/supabase/buckets", async (req, res) => {
+    try {
+      console.log('Attempting to list all buckets');
+      
+      const buckets = await listBuckets();
+      
+      if (!buckets) {
+        return res.status(404).json({ error: "Could not list buckets" });
+      }
+
+      res.json({ buckets });
+    } catch (error) {
+      console.error("Error listing buckets:", error);
+      res.status(500).json({ error: "Failed to list buckets", details: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
   // List files in a Supabase storage bucket
   app.get("/api/supabase/buckets/:bucketName/files", async (req, res) => {
     try {
       const { bucketName } = req.params;
       const folder = req.query.folder as string || '';
       
+      console.log(`Attempting to list files in bucket: "${bucketName}", folder: "${folder}"`);
+      
       const files = await listFilesInBucket(bucketName, folder);
       
+      console.log(`Files result:`, files);
+      
       if (!files) {
-        return res.status(404).json({ error: "Could not list files in bucket" });
+        return res.status(404).json({ error: `Could not list files in bucket "${bucketName}"` });
       }
 
       res.json({ files });
     } catch (error) {
       console.error("Error listing files:", error);
-      res.status(500).json({ error: "Failed to list files" });
+      res.status(500).json({ error: "Failed to list files", details: error instanceof Error ? error.message : String(error) });
     }
   });
 

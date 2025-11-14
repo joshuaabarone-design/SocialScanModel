@@ -82,22 +82,55 @@ export async function downloadDocxFromStorage(bucketName: string, filePath: stri
   }
 }
 
+export async function listBuckets(): Promise<any[] | null> {
+  try {
+    const supabase = getSupabaseClient();
+    
+    console.log('Supabase: Listing all storage buckets');
+    
+    const { data, error } = await supabase
+      .storage
+      .listBuckets();
+
+    if (error) {
+      console.error('Supabase error listing buckets:', {
+        message: error.message,
+        error: error
+      });
+      return null;
+    }
+
+    console.log(`Supabase: Found ${data?.length || 0} buckets:`, data?.map(b => b.name));
+    return data;
+  } catch (error) {
+    console.error('Exception while listing buckets:', error);
+    return null;
+  }
+}
+
 export async function listFilesInBucket(bucketName: string, folder: string = ''): Promise<any[] | null> {
   try {
     const supabase = getSupabaseClient();
+    
+    console.log(`Supabase: Listing files in bucket="${bucketName}", folder="${folder}"`);
+    
     const { data, error } = await supabase
       .storage
       .from(bucketName)
       .list(folder);
 
     if (error) {
-      console.error('Error listing files:', error);
+      console.error('Supabase error listing files:', {
+        message: error.message,
+        error: error
+      });
       return null;
     }
 
+    console.log(`Supabase: Found ${data?.length || 0} files`);
     return data;
   } catch (error) {
-    console.error('Error listing files:', error);
+    console.error('Exception while listing files:', error);
     return null;
   }
 }

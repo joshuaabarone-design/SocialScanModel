@@ -32,6 +32,12 @@ export default function AgentBuilder() {
   const [filePath, setFilePath] = useState("WP Investigation People on Social Media.docx");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
+  // List all buckets
+  const { data: bucketsData, refetch: refetchBuckets, isLoading: bucketsLoading } = useQuery<{ buckets: Array<{ name: string; id: string }> }>({
+    queryKey: ['/api/supabase/buckets'],
+    enabled: false,
+  });
+
   // List files in bucket
   const { data: filesData, refetch: refetchFiles, isLoading: filesLoading } = useQuery<{ files: Array<{ name: string; id: string }> }>({
     queryKey: [`/api/supabase/buckets/${encodeURIComponent(bucketName)}/files`],
@@ -132,18 +138,58 @@ export default function AgentBuilder() {
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => refetchBuckets()}
+                  data-testid="button-list-buckets"
+                  type="button"
+                  disabled={bucketsLoading}
+                >
+                  {bucketsLoading ? (
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3 w-3 mr-1" />
+                  )}
+                  Show Buckets
+                </Button>
+              </div>
               <Input
                 id="bucketName"
                 data-testid="input-bucket"
                 value={bucketName}
                 onChange={(e) => setBucketName(e.target.value)}
-                placeholder="Source Files"
+                placeholder="agent-configs"
                 disabled={generateMutation.isPending}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                All agent documents are stored in "Source Files"
+                Click "Show Buckets" to see available storage buckets
               </p>
+              
+              {bucketsData && bucketsData.buckets && (
+                <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
+                  <p className="font-semibold mb-1">Available Buckets:</p>
+                  {bucketsData.buckets.length > 0 ? (
+                    <ul className="space-y-1">
+                      {bucketsData.buckets.map((bucket: any, idx: number) => (
+                        <li key={idx} className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setBucketName(bucket.name)}
+                            className="text-primary hover:underline text-left font-mono"
+                          >
+                            {bucket.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted-foreground">No buckets found</p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div>
