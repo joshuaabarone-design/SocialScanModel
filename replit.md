@@ -95,11 +95,27 @@ Preferred communication style: Simple, everyday language.
 - **Security Note**: Social media access tokens are currently stored in plaintext in memory and will be lost on server restart. For production use, implement encrypted persistent storage and proper OAuth refresh token flow.
 
 **Social Media Integration**:
-- Manual access token input for Facebook and LinkedIn
-- Tokens stored in-memory (MemStorage) for development/testing
-- Profile data fetching with error handling for expired tokens and rate limits
-- Minimal data collection (name, headline, location only)
-- Optional integration - users can still upload files or provide manual information
+- **OAuth 2.0 Authentication** (Primary Method):
+  - Secure OAuth flow for Facebook and LinkedIn with CSRF protection
+  - State parameter validation to prevent CSRF attacks
+  - In-memory state storage with automatic cleanup (10-minute expiration)
+  - Automatic token refresh before expiration to maintain connectivity
+  - One-time use state tokens for enhanced security
+- **Manual Access Token Entry** (Fallback Method):
+  - Alternative method for testing or when OAuth is not configured
+  - Direct token input with username/profile name
+- **Token Management**:
+  - Tokens stored in-memory (MemStorage) for development/testing
+  - **Security Note**: Tokens stored in plaintext in memory; will be lost on server restart
+  - **Production Recommendation**: Implement encrypted persistent storage with proper OAuth refresh token flow
+  - Automatic token refresh when expired (within 5 minutes of expiry)
+  - LinkedIn: Uses refresh tokens for seamless renewal
+  - Facebook: Exchanges short-lived for long-lived tokens (60-day expiry)
+- **Profile Data Fetching**:
+  - Error handling for expired tokens, rate limits, and API failures
+  - Minimal data collection (name, headline, location only)
+  - Profile data formatted and integrated into agent analysis
+- **Optional Integration**: Users can still upload files or provide manual information without connecting accounts
 
 ### Key Architectural Decisions
 
@@ -124,6 +140,37 @@ Preferred communication style: Simple, everyday language.
 - **Choice**: shadcn/ui (copy-paste components) rather than packaged library
 - **Rationale**: Full control over component code; no additional bundle size; easy customization
 - **Trade-offs**: Manual updates required; more code to maintain locally
+
+## OAuth Configuration
+
+### Setting Up OAuth (Optional)
+
+The application supports OAuth 2.0 authentication for Facebook and LinkedIn. To enable OAuth:
+
+**Facebook OAuth Setup**:
+1. Create a Facebook App at https://developers.facebook.com/
+2. Add "Facebook Login" product to your app
+3. Configure OAuth redirect URI: `https://your-domain.com/auth/facebook/callback`
+4. Set environment variables:
+   - `FACEBOOK_APP_ID`: Your Facebook App ID
+   - `FACEBOOK_APP_SECRET`: Your Facebook App Secret
+5. Request permissions: `public_profile`, `email`
+
+**LinkedIn OAuth Setup**:
+1. Create a LinkedIn App at https://www.linkedin.com/developers/
+2. Add OAuth 2.0 redirect URL: `https://your-domain.com/auth/linkedin/callback`
+3. Set environment variables:
+   - `LINKEDIN_CLIENT_ID`: Your LinkedIn Client ID
+   - `LINKEDIN_CLIENT_SECRET`: Your LinkedIn Client Secret
+4. Request scopes: `openid`, `profile`, `email`
+
+**Security Features**:
+- CSRF protection via cryptographically secure state parameters (64-character hex)
+- State tokens are single-use and expire after 10 minutes
+- Automatic cleanup of expired state tokens every minute
+- Token refresh mechanism to maintain long-term connectivity
+
+**Fallback**: If OAuth is not configured, users can manually enter access tokens obtained from the respective platforms.
 
 ## External Dependencies
 
