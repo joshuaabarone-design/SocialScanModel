@@ -10,28 +10,118 @@ export interface SourcesCache {
   [url: string]: string;
 }
 
+function isPrivateIPv4(ip: string): boolean {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255)) {
+    return false;
+  }
+  
+  // 10.0.0.0/8
+  if (parts[0] === 10) return true;
+  
+  // 172.16.0.0/12
+  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+  
+  // 192.168.0.0/16
+  if (parts[0] === 192 && parts[1] === 168) return true;
+  
+  // 127.0.0.0/8 (loopback)
+  if (parts[0] === 127) return true;
+  
+  // 169.254.0.0/16 (link-local)
+  if (parts[0] === 169 && parts[1] === 254) return true;
+  
+  // 0.0.0.0/8
+  if (parts[0] === 0) return true;
+  
+  // 100.64.0.0/10 (carrier-grade NAT)
+  if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
+  
+  // 192.0.0.0/24 (IETF Protocol Assignments)
+  if (parts[0] === 192 && parts[1] === 0 && parts[2] === 0) return true;
+  
+  // 192.0.2.0/24 (TEST-NET-1)
+  if (parts[0] === 192 && parts[1] === 0 && parts[2] === 2) return true;
+  
+  // 198.18.0.0/15 (benchmarking)
+  if (parts[0] === 198 && (parts[1] === 18 || parts[1] === 19)) return true;
+  
+  // 198.51.100.0/24 (TEST-NET-2)
+  if (parts[0] === 198 && parts[1] === 51 && parts[2] === 100) return true;
+  
+  // 203.0.113.0/24 (TEST-NET-3)
+  if (parts[0] === 203 && parts[1] === 0 && parts[2] === 113) return true;
+  
+  // 224.0.0.0/4 (multicast)
+  if (parts[0] >= 224 && parts[0] <= 239) return true;
+  
+  // 240.0.0.0/4 (reserved)
+  if (parts[0] >= 240) return true;
+  
+  return false;
+}
+
+function isPrivateIPv6(ip: string): boolean {
+  const lower = ip.toLowerCase();
+  
+  // ::1 (loopback)
+  if (lower === '::1' || lower === '0:0:0:0:0:0:0:1') return true;
+  
+  // fe80::/10 (link-local)
+  if (lower.startsWith('fe80:')) return true;
+  
+  // fc00::/7 (unique local)
+  if (lower.startsWith('fc') || lower.startsWith('fd')) return true;
+  
+  // ::ffff:0:0/96 (IPv4-mapped IPv6)
+  if (lower.includes('::ffff:')) return true;
+  
+  return false;
+}
+
 function isValidUrl(urlString: string): { valid: boolean; error?: string } {
   try {
     const url = new URL(urlString);
     
+    // Only allow HTTP/HTTPS
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       return { valid: false, error: 'Only HTTP and HTTPS protocols allowed' };
     }
     
     const hostname = url.hostname.toLowerCase();
     
-    // Block localhost and private IPs (basic validation)
-    if (hostname === 'localhost' || hostname === '0.0.0.0' || hostname === '127.0.0.1') {
+    // Block localhost variants
+    if (hostname === 'localhost' || hostname === '0.0.0.0') {
       return { valid: false, error: 'Localhost access not allowed' };
     }
     
-    // Block common internal domains
+    // Block .local and .localhost domains
     if (hostname.endsWith('.local') || hostname.endsWith('.localhost')) {
       return { valid: false, error: 'Internal domain access not allowed' };
     }
     
-    // Block metadata service
-    if (hostname.includes('metadata') || hostname === '169.254.169.254') {
+    // Block internal domains
+    if (hostname.endsWith('.internal') || hostname.endsWith('.corp')) {
+      return { valid: false, error: 'Internal domain access not allowed' };
+    }
+    
+    // Check if hostname is an IPv4 address
+    const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+    if (ipv4Regex.test(hostname)) {
+      if (isPrivateIPv4(hostname)) {
+        return { valid: false, error: 'Private IP address not allowed' };
+      }
+    }
+    
+    // Check if hostname is an IPv6 address (wrapped in brackets)
+    if (hostname.includes(':')) {
+      if (isPrivateIPv6(hostname)) {
+        return { valid: false, error: 'Private IP address not allowed' };
+      }
+    }
+    
+    // Block common metadata service hostnames
+    if (hostname.includes('metadata')) {
       return { valid: false, error: 'Metadata service access not allowed' };
     }
     

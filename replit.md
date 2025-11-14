@@ -4,7 +4,7 @@
 
 PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses OpenAI's GPT models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
 
-The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. Users can optionally upload source files containing information about targets, and the system automatically extracts and follows URLs found in those files to gather additional context. Results are presented through a modern dashboard interface with data visualizations.
+The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. The application uses a **hybrid URL handling approach**: user-uploaded files treat URLs as citations only (secure), while the Agent Builder (admin-controlled) fetches and caches URL content to create comprehensive agent definitions. Results are presented through a modern dashboard interface with data visualizations.
 
 ## User Preferences
 
@@ -58,11 +58,19 @@ Preferred communication style: Simple, everyday language.
   - Automatically creates structured agent definitions with system prompts, knowledge scope, behavior rules, tasks, and risk limits
   - Saves generated configuration directly to Supabase as agent-config.json
 
-**File Upload and URL Processing**:
+**File Upload and URL Processing** (User Uploads):
 - Multer middleware for handling file uploads (max 5MB)
 - Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
 - URL extraction using regex pattern matching
-- Extracted URLs are passed to GPT as source citations (URLs are not fetched for security reasons)
+- Extracted URLs are passed to GPT as source citations only (URLs are NOT fetched to prevent SSRF attacks)
+
+**Source Fetching and Caching** (Agent Builder Only):
+- Admin-controlled URL fetching with security validation
+- Blocks localhost, private IPs, internal domains, and metadata services
+- Fetches URL content using jsdom for HTML parsing
+- Caches fetched sources to Supabase Storage (`sources-cache.json`)
+- First run: fetches and caches sources; subsequent runs: uses cached data
+- Integration with agent generation to create comprehensive definitions using both document and source materials
 
 **Data Validation**: Zod schemas for runtime type checking of:
 - Search requests (target type, name, additional info, file content, extracted URLs)
