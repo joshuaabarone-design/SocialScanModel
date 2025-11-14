@@ -28,8 +28,9 @@ interface AgentDefinition {
 
 export default function AgentBuilder() {
   const { toast } = useToast();
+  // Hardcoded defaults - modify these to match your Supabase storage
   const [bucketName, setBucketName] = useState("test");
-  const [filePath, setFilePath] = useState("WP Investigation People on Social Media.docx");
+  const [filePath, setFilePath] = useState("test.docx");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
   // List all buckets
@@ -138,7 +139,7 @@ export default function AgentBuilder() {
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
+              <Label htmlFor="bucketName" data-testid="label-bucket">Bucket Name</Label>
               <Input
                 id="bucketName"
                 data-testid="input-bucket"
@@ -147,65 +148,18 @@ export default function AgentBuilder() {
                 placeholder="test"
                 disabled={generateMutation.isPending}
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Enter your bucket name from <a href={`https://supabase.com/dashboard/project/${process.env.SUPABASE_URL?.match(/https:\/\/([^.]+)/)?.[1]}/storage/buckets`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Supabase Dashboard → Storage</a>
-              </p>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="filePath" data-testid="label-filepath">Document File Path</Label>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => refetchFiles()}
-                  data-testid="button-list-files"
-                  type="button"
-                  disabled={filesLoading}
-                >
-                  {filesLoading ? (
-                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-3 w-3 mr-1" />
-                  )}
-                  Show Files
-                </Button>
-              </div>
+              <Label htmlFor="filePath" data-testid="label-filepath">File Name</Label>
               <Input
                 id="filePath"
                 data-testid="input-filepath"
                 value={filePath}
                 onChange={(e) => setFilePath(e.target.value)}
-                placeholder="WP Investigation People on Social Media.docx"
+                placeholder="test.docx"
                 disabled={generateMutation.isPending}
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Standard agent document file
-              </p>
-              
-              {filesData && filesData.files && (
-                <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
-                  <p className="font-semibold mb-1">Files in "{bucketName}":</p>
-                  {filesData.files.length > 0 ? (
-                    <ul className="space-y-1">
-                      {filesData.files.map((file: any, idx: number) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <FileText className="h-3 w-3" />
-                          <button
-                            type="button"
-                            onClick={() => setFilePath(file.name)}
-                            className="text-primary hover:underline text-left"
-                          >
-                            {file.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground">No files found</p>
-                  )}
-                </div>
-              )}
             </div>
 
             <Button
