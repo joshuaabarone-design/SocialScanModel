@@ -232,12 +232,11 @@ export default function AgentSearch() {
               {connections && connections.length > 0 && (
                 <div className="space-y-2">
                   <Label htmlFor="social-connection">Use Connected Account (Optional)</Label>
-                  <Select value={selectedConnection} onValueChange={setSelectedConnection}>
+                  <Select value={selectedConnection || undefined} onValueChange={setSelectedConnection}>
                     <SelectTrigger id="social-connection" data-testid="select-connection">
-                      <SelectValue placeholder="Select a connected account..." />
+                      <SelectValue placeholder="None - Manual entry" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">None - Manual entry</SelectItem>
                       {connections.map((conn) => (
                         <SelectItem key={conn.id} value={conn.id}>
                           <div className="flex items-center gap-2">

@@ -28,7 +28,7 @@ export default function Connections() {
 
   const createMutation = useMutation({
     mutationFn: async (data: { platform: string; username?: string; accessToken: string }) => {
-      return await apiRequest("/api/social-connections", "POST", data);
+      return await apiRequest("POST", "/api/social-connections", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/social-connections"] });
@@ -51,7 +51,7 @@ export default function Connections() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/social-connections/${id}`, "DELETE");
+      return await apiRequest("DELETE", `/api/social-connections/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/social-connections"] });

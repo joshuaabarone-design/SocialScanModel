@@ -19,14 +19,23 @@ export async function fetchFacebookProfile(accessToken: string): Promise<Profile
     );
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.error?.message || '';
+      
+      if (
+        response.status === 401 || 
+        response.status === 403 ||
+        errorMessage.toLowerCase().includes('invalid oauth') ||
+        errorMessage.toLowerCase().includes('access token') ||
+        errorMessage.toLowerCase().includes('expired') ||
+        errorMessage.toLowerCase().includes('malformed')
+      ) {
         throw new Error('EXPIRED_TOKEN');
       }
       if (response.status === 429) {
         throw new Error('RATE_LIMIT');
       }
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || `Facebook API error: ${response.status}`);
+      throw new Error(errorMessage || `Facebook API error: ${response.status}`);
     }
 
     const data = await response.json();
@@ -58,14 +67,23 @@ export async function fetchLinkedInProfile(accessToken: string): Promise<Profile
     });
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.message || '';
+      
+      if (
+        response.status === 401 || 
+        response.status === 403 ||
+        errorMessage.toLowerCase().includes('invalid') ||
+        errorMessage.toLowerCase().includes('access token') ||
+        errorMessage.toLowerCase().includes('expired') ||
+        errorMessage.toLowerCase().includes('unauthorized')
+      ) {
         throw new Error('EXPIRED_TOKEN');
       }
       if (response.status === 429) {
         throw new Error('RATE_LIMIT');
       }
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `LinkedIn API error: ${response.status}`);
+      throw new Error(errorMessage || `LinkedIn API error: ${response.status}`);
     }
 
     const profileData = await response.json();
