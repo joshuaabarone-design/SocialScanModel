@@ -11,6 +11,7 @@ import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
 import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMediaFetcher";
+import oauthRouter from "./oauth";
 import { z } from "zod";
 
 const upload = multer({
@@ -463,6 +464,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to delete social connection" });
     }
   });
+
+  // Register OAuth routes
+  app.use("/auth", oauthRouter);
 
   const httpServer = createServer(app);
   return httpServer;

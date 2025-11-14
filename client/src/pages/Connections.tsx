@@ -109,7 +109,39 @@ export default function Connections() {
       </div>
 
       <Card className="p-6 mb-6">
-        <h2 className="text-xl font-semibold mb-4">Add New Connection</h2>
+        <h2 className="text-xl font-semibold mb-4">Connect via OAuth (Recommended)</h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          Click a button below to securely connect your account through official OAuth login
+        </p>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Button
+            variant="outline"
+            className="h-12 gap-2"
+            onClick={() => window.location.href = '/auth/facebook'}
+            data-testid="button-oauth-facebook"
+          >
+            <Facebook className="h-5 w-5" />
+            Connect with Facebook
+          </Button>
+          
+          <Button
+            variant="outline"
+            className="h-12 gap-2"
+            onClick={() => window.location.href = '/auth/linkedin'}
+            data-testid="button-oauth-linkedin"
+          >
+            <Linkedin className="h-5 w-5" />
+            Connect with LinkedIn
+          </Button>
+        </div>
+      </Card>
+
+      <Card className="p-6 mb-6">
+        <h2 className="text-xl font-semibold mb-4">Manual Connection (Advanced)</h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          For developers: manually enter an access token if you have one
+        </p>
         
         <div className="space-y-4">
           <div>
