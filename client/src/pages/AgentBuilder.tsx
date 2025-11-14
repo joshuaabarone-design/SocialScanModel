@@ -33,8 +33,8 @@ export default function AgentBuilder() {
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
   // List files in bucket
-  const { data: filesData, refetch: refetchFiles } = useQuery<{ files: Array<{ name: string; id: string }> }>({
-    queryKey: ['/api/supabase/buckets', bucketName, 'files'],
+  const { data: filesData, refetch: refetchFiles, isLoading: filesLoading } = useQuery<{ files: Array<{ name: string; id: string }> }>({
+    queryKey: [`/api/supabase/buckets/${encodeURIComponent(bucketName)}/files`],
     enabled: false,
   });
 
@@ -155,8 +155,13 @@ export default function AgentBuilder() {
                   onClick={() => refetchFiles()}
                   data-testid="button-list-files"
                   type="button"
+                  disabled={filesLoading}
                 >
-                  <RefreshCw className="h-3 w-3 mr-1" />
+                  {filesLoading ? (
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3 w-3 mr-1" />
+                  )}
                   Show Files
                 </Button>
               </div>
