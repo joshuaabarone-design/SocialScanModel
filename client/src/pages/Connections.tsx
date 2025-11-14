@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,45 @@ export default function Connections() {
   const [platform, setPlatform] = useState<string>("");
   const [username, setUsername] = useState("");
   const [accessToken, setAccessToken] = useState("");
+
+  // Handle OAuth callback success/error from query params
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const success = params.get('success');
+    const error = params.get('error');
+
+    if (success) {
+      const messages: Record<string, string> = {
+        facebook_connected: 'Facebook account connected successfully!',
+        linkedin_connected: 'LinkedIn account connected successfully!',
+      };
+      toast({
+        title: "Connection Successful",
+        description: messages[success] || "Your account has been connected.",
+      });
+      // Clean URL
+      window.history.replaceState({}, '', '/connections');
+      queryClient.invalidateQueries({ queryKey: ["/api/social-connections"] });
+    }
+
+    if (error) {
+      const messages: Record<string, string> = {
+        facebook_auth_failed: 'Facebook authorization failed. Please try again.',
+        linkedin_auth_failed: 'LinkedIn authorization failed. Please try again.',
+        no_code: 'No authorization code received from provider.',
+        invalid_state: 'Security validation failed. This might be a CSRF attack attempt.',
+        facebook_connection_failed: 'Failed to complete Facebook connection.',
+        linkedin_connection_failed: 'Failed to complete LinkedIn connection.',
+      };
+      toast({
+        title: "Connection Failed",
+        description: messages[error] || "Failed to connect your account.",
+        variant: "destructive",
+      });
+      // Clean URL
+      window.history.replaceState({}, '', '/connections');
+    }
+  }, [toast]);
 
   const { data: connections, isLoading } = useQuery<SocialConnection[]>({
     queryKey: ["/api/social-connections"],

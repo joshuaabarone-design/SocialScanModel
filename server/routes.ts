@@ -11,6 +11,7 @@ import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
 import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMediaFetcher";
+import { ensureValidToken } from "./tokenRefresh";
 import oauthRouter from "./oauth";
 import { z } from "zod";
 
@@ -91,10 +92,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fetch social media profile data if connection ID provided
       if (req.body.socialConnectionId) {
         try {
-          const connection = await storage.getSocialConnection(req.body.socialConnectionId);
+          let connection = await storage.getSocialConnection(req.body.socialConnectionId);
           
           if (!connection) {
             return res.status(404).json({ error: "Social media connection not found" });
+          }
+
+          // Ensure token is valid (refresh if needed)
+          try {
+            connection = await ensureValidToken(connection);
+          } catch (refreshError) {
+            console.error("Failed to refresh token:", refreshError);
+            return res.status(401).json({ 
+              error: "Your social media access token has expired and could not be refreshed. Please reconnect your account in the Connections page." 
+            });
           }
 
           console.log(`📱 Fetching ${connection.platform} profile data...`);

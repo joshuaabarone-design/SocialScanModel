@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { storage } from "./storage";
+import crypto from "crypto";
 
 const router = Router();
 
@@ -8,6 +9,44 @@ const FACEBOOK_APP_ID = process.env.FACEBOOK_APP_ID || '';
 const FACEBOOK_APP_SECRET = process.env.FACEBOOK_APP_SECRET || '';
 const LINKEDIN_CLIENT_ID = process.env.LINKEDIN_CLIENT_ID || '';
 const LINKEDIN_CLIENT_SECRET = process.env.LINKEDIN_CLIENT_SECRET || '';
+
+// In-memory state storage for CSRF protection (in production, use Redis or session store)
+const oauthStates = new Map<string, { created: number; platform: string }>();
+
+// Clean up expired states (older than 10 minutes)
+setInterval(() => {
+  const now = Date.now();
+  const entries = Array.from(oauthStates.entries());
+  for (const [state, data] of entries) {
+    if (now - data.created > 10 * 60 * 1000) {
+      oauthStates.delete(state);
+    }
+  }
+}, 60 * 1000); // Run every minute
+
+// Generate secure random state for CSRF protection
+function generateState(platform: string): string {
+  const state = crypto.randomBytes(32).toString('hex');
+  oauthStates.set(state, { created: Date.now(), platform });
+  return state;
+}
+
+// Validate state parameter
+function validateState(state: string, expectedPlatform: string): boolean {
+  const stateData = oauthStates.get(state);
+  if (!stateData) {
+    return false;
+  }
+  
+  // Check if state is for the correct platform and not expired
+  const isValid = stateData.platform === expectedPlatform && 
+                  (Date.now() - stateData.created) < 10 * 60 * 1000;
+  
+  // Delete state after use (one-time use)
+  oauthStates.delete(state);
+  
+  return isValid;
+}
 
 // Get the base URL for callbacks
 function getCallbackURL(req: Request, platform: string): string {
@@ -23,14 +62,15 @@ router.get('/facebook', (req: Request, res: Response) => {
   }
 
   const redirectUri = getCallbackURL(req, 'facebook');
+  const state = generateState('facebook');
   const scope = 'public_profile,email';
-  const authUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${FACEBOOK_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scope}&state=${Math.random().toString(36).substring(7)}`;
+  const authUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${FACEBOOK_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scope}&state=${state}`;
   
   res.redirect(authUrl);
 });
 
 router.get('/facebook/callback', async (req: Request, res: Response) => {
-  const { code, error } = req.query;
+  const { code, error, state } = req.query;
 
   if (error) {
     console.error('Facebook OAuth error:', error);
@@ -39,6 +79,12 @@ router.get('/facebook/callback', async (req: Request, res: Response) => {
 
   if (!code || typeof code !== 'string') {
     return res.redirect('/connections?error=no_code');
+  }
+
+  // Validate state parameter for CSRF protection
+  if (!state || typeof state !== 'string' || !validateState(state, 'facebook')) {
+    console.error('Invalid or expired state parameter');
+    return res.redirect('/connections?error=invalid_state');
   }
 
   try {
@@ -100,15 +146,16 @@ router.get('/linkedin', (req: Request, res: Response) => {
   }
 
   const redirectUri = getCallbackURL(req, 'linkedin');
+  const state = generateState('linkedin');
+  // Request offline access to get refresh token
   const scope = 'openid profile email';
-  const state = Math.random().toString(36).substring(7);
   const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&state=${state}`;
   
   res.redirect(authUrl);
 });
 
 router.get('/linkedin/callback', async (req: Request, res: Response) => {
-  const { code, error } = req.query;
+  const { code, error, state } = req.query;
 
   if (error) {
     console.error('LinkedIn OAuth error:', error);
@@ -117,6 +164,12 @@ router.get('/linkedin/callback', async (req: Request, res: Response) => {
 
   if (!code || typeof code !== 'string') {
     return res.redirect('/connections?error=no_code');
+  }
+
+  // Validate state parameter for CSRF protection
+  if (!state || typeof state !== 'string' || !validateState(state, 'linkedin')) {
+    console.error('Invalid or expired state parameter');
+    return res.redirect('/connections?error=invalid_state');
   }
 
   try {
