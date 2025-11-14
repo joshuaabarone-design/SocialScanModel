@@ -9,7 +9,6 @@ import { extractTextFromFile, extractUrls } from "./fileProcessor";
 import { downloadDocxFromStorage, listFilesInBucket, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
-import { extractUrls } from "./fileProcessor";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
 import { z } from "zod";
 
@@ -264,11 +263,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Found ${urls.length} URLs in document`);
 
       let sourcesCache: SourcesCache | undefined;
+      let existingCache = null;
 
       // Fetch sources if requested and URLs exist
       if (fetchSources && urls.length > 0) {
         // Try to load existing sources cache first
-        const existingCache = await getSourcesCache();
+        existingCache = await getSourcesCache();
         
         if (existingCache) {
           console.log("Using existing sources cache from Supabase");

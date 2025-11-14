@@ -33,7 +33,7 @@ export default function AgentBuilder() {
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
   // List files in bucket
-  const { data: filesData, refetch: refetchFiles } = useQuery({
+  const { data: filesData, refetch: refetchFiles } = useQuery<{ files: Array<{ name: string; id: string }> }>({
     queryKey: ['/api/supabase/buckets', bucketName, 'files'],
     enabled: false,
   });
