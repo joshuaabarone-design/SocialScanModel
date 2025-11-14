@@ -508,7 +508,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const connections = await storage.getAllSocialConnections();
         const facebookConnection = connections.find(
           conn => conn.platform === 'facebook' && 
-                  conn.profileData?.id === userId
+                  (conn.profileData as any)?.id === userId
         );
 
         if (facebookConnection) {
