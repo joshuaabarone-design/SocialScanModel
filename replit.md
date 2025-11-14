@@ -65,8 +65,15 @@ Preferred communication style: Simple, everyday language.
 - Extracted URLs are passed to GPT as source citations only (URLs are NOT fetched to prevent SSRF attacks)
 
 **Source Fetching and Caching** (Agent Builder Only):
-- Admin-controlled URL fetching with security validation
-- Blocks localhost, private IPs, internal domains, and metadata services
+- **Admin-controlled workflow**: Only the system administrator uploads documents to Supabase and triggers agent generation
+- URL fetching with comprehensive security validation:
+  - Blocks all private IPv4 ranges (10.x, 172.16-31.x, 192.168.x, 127.x, 169.254.x, carrier-grade NAT, test networks, multicast, reserved)
+  - Blocks all private IPv6 ranges (loopback, link-local, unique local, IPv4-mapped)
+  - Validates DNS resolution to ensure hostnames don't resolve to private IPs
+  - Blocks localhost, internal domains (.local, .internal, .corp), and metadata services
+  - Fails closed: blocks URLs if DNS resolution fails
+- **Security Context**: Since this is admin-controlled (admin uploads trusted documents to Supabase), the risk surface is limited to processing malicious documents from compromised sources
+- **Known Limitation**: DNS rebinding attacks are theoretically possible but mitigated by admin-only access control
 - Fetches URL content using jsdom for HTML parsing
 - Caches fetched sources to Supabase Storage (`sources-cache.json`)
 - First run: fetches and caches sources; subsequent runs: uses cached data

@@ -113,10 +113,15 @@ export default function AgentBuilder() {
         <Card className="p-6 mb-6">
           <div className="mb-6">
             <h2 className="text-xl font-semibold mb-2">Auto-Generate Agent from Document</h2>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground mb-3">
               Upload a Word document to Supabase Storage, then generate an AI agent definition automatically using GPT.
               The system will extract URLs from the document, fetch and cache source materials, and use both to create a comprehensive agent.
             </p>
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
+              <p className="text-sm text-amber-600 dark:text-amber-500">
+                <strong>Admin Only:</strong> This feature fetches URLs found in documents. Only process documents from trusted sources you control.
+              </p>
+            </div>
           </div>
 
           <div className="space-y-4">
