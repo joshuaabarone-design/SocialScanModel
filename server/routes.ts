@@ -486,6 +486,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Facebook deauthorize callback - called when user removes app
+  app.post("/api/facebook/deauthorize", async (req, res) => {
+    try {
+      const signedRequest = req.body.signed_request;
+      
+      if (!signedRequest) {
+        console.warn("Deauthorize callback received without signed_request");
+        return res.json({ success: true }); // Still return success to Facebook
+      }
+
+      // Parse the signed request to get user ID
+      // Format: base64(signature).base64(payload)
+      const [, payload] = signedRequest.split('.');
+      const decodedPayload = Buffer.from(payload, 'base64').toString('utf-8');
+      const data = JSON.parse(decodedPayload);
+      const userId = data.user_id;
+
+      if (userId) {
+        // Find and delete the Facebook connection for this user
+        const connections = await storage.getAllSocialConnections();
+        const facebookConnection = connections.find(
+          conn => conn.platform === 'facebook' && 
+                  conn.profileData?.id === userId
+        );
+
+        if (facebookConnection) {
+          await storage.deleteSocialConnection(facebookConnection.id);
+          console.log(`✅ Deleted Facebook connection for user ${userId} (app deauthorized)`);
+        }
+      }
+
+      // Return confirmation URL as required by Facebook
+      const confirmationCode = data.user_id || 'unknown';
+      res.json({
+        url: `https://${req.get('host')}/data-deletion?confirmation=${confirmationCode}`,
+        confirmation_code: confirmationCode
+      });
+    } catch (error) {
+      console.error("Error in Facebook deauthorize callback:", error);
+      // Still return success to Facebook even if we have an error
+      res.json({ success: true });
+    }
+  });
+
   // Register OAuth routes
   app.use("/auth", oauthRouter);
 
