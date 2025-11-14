@@ -118,6 +118,13 @@ export default function AgentSearch() {
             <div className="flex items-center gap-2">
               <Button 
                 variant="outline"
+                onClick={() => setLocation("/connections")}
+                data-testid="button-connections"
+              >
+                Connections
+              </Button>
+              <Button 
+                variant="outline"
                 onClick={() => setLocation("/agent-builder")}
                 data-testid="button-agent-builder"
               >

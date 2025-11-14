@@ -4,7 +4,7 @@ import multer from "multer";
 import { storage } from "./storage";
 import { getAgentConfigFromStorage } from "./supabase";
 import { executeAgentSearch } from "./agent";
-import { searchRequestSchema, searchResultDataSchema } from "@shared/schema";
+import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
 import { downloadDocxFromStorage, listFilesInBucket, listBuckets, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
@@ -377,6 +377,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error generating agent definition:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to generate agent definition";
       res.status(500).json({ error: errorMessage });
+    }
+  });
+
+  // Social Connections Routes
+  
+  // Get all social connections
+  app.get("/api/social-connections", async (req, res) => {
+    try {
+      const connections = await storage.getAllSocialConnections();
+      res.json(connections);
+    } catch (error) {
+      console.error("Error fetching social connections:", error);
+      res.status(500).json({ error: "Failed to fetch social connections" });
+    }
+  });
+
+  // Create a new social connection
+  app.post("/api/social-connections", async (req, res) => {
+    try {
+      const connectionData = insertSocialConnectionSchema.parse(req.body);
+      const connection = await storage.createSocialConnection(connectionData);
+      res.json(connection);
+    } catch (error) {
+      console.error("Error creating social connection:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid connection data", details: error.errors });
+      } else {
+        res.status(500).json({ error: "Failed to create social connection" });
+      }
+    }
+  });
+
+  // Delete a social connection
+  app.delete("/api/social-connections/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteSocialConnection(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Connection not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting social connection:", error);
+      res.status(500).json({ error: "Failed to delete social connection" });
     }
   });
 

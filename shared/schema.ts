@@ -77,3 +77,25 @@ export const searchResultDataSchema = z.object({
 });
 
 export type SearchResultData = z.infer<typeof searchResultDataSchema>;
+
+// Social media connections schema
+export const socialConnections = pgTable("social_connections", {
+  id: varchar("id").primaryKey(),
+  platform: text("platform").notNull(), // 'facebook', 'linkedin', etc.
+  username: text("username"),
+  accessToken: text("access_token").notNull(), // Encrypted OAuth token or API key
+  tokenExpiry: timestamp("token_expiry"),
+  refreshToken: text("refresh_token"),
+  profileData: jsonb("profile_data"), // Cached profile info
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSocialConnectionSchema = createInsertSchema(socialConnections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSocialConnection = z.infer<typeof insertSocialConnectionSchema>;
+export type SocialConnection = typeof socialConnections.$inferSelect;
