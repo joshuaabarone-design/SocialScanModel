@@ -147,8 +147,8 @@ router.get('/linkedin', (req: Request, res: Response) => {
 
   const redirectUri = getCallbackURL(req, 'linkedin');
   const state = generateState('linkedin');
-  // Request offline access to get refresh token
-  const scope = 'openid profile email';
+  // Request offline_access scope to get refresh token
+  const scope = 'openid profile email offline_access';
   const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&state=${state}`;
   
   res.redirect(authUrl);
@@ -199,6 +199,11 @@ router.get('/linkedin/callback', async (req: Request, res: Response) => {
     const tokenData = await tokenResponse.json();
     const { access_token, expires_in, refresh_token } = tokenData;
 
+    // Ensure refresh token was received (required for token refresh)
+    if (!refresh_token) {
+      console.warn('⚠️ LinkedIn did not return a refresh token. Ensure offline_access scope is requested.');
+    }
+
     // Get user profile using OpenID Connect
     const profileResponse = await fetch('https://api.linkedin.com/v2/userinfo', {
       headers: {
@@ -215,14 +220,14 @@ router.get('/linkedin/callback', async (req: Request, res: Response) => {
     // Calculate token expiry
     const expiresAt = expires_in 
       ? new Date(Date.now() + expires_in * 1000)
-      : undefined;
+      : null;
 
-    // Save connection
+    // Save connection with refresh token
     await storage.createSocialConnection({
       platform: 'linkedin',
       username: profile.name || profile.email,
       accessToken: access_token,
-      refreshToken: refresh_token,
+      refreshToken: refresh_token || null,
       tokenExpiry: expiresAt,
       profileData: {
         id: profile.sub,
@@ -232,6 +237,7 @@ router.get('/linkedin/callback', async (req: Request, res: Response) => {
       },
     });
 
+    console.log(`✅ LinkedIn connection stored successfully${refresh_token ? ' with refresh token' : ' (no refresh token)'}`);
     res.redirect('/connections?success=linkedin_connected');
   } catch (error) {
     console.error('Error in LinkedIn OAuth callback:', error);

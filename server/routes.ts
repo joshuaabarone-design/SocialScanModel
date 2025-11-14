@@ -432,11 +432,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Social Connections Routes
   
-  // Get all social connections
+  // Get all social connections (strip refresh tokens for security)
   app.get("/api/social-connections", async (req, res) => {
     try {
       const connections = await storage.getAllSocialConnections();
-      res.json(connections);
+      // Don't expose refresh tokens to frontend for security
+      const sanitized = connections.map(conn => ({
+        ...conn,
+        refreshToken: undefined,
+      }));
+      res.json(sanitized);
     } catch (error) {
       console.error("Error fetching social connections:", error);
       res.status(500).json({ error: "Failed to fetch social connections" });
@@ -448,7 +453,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const connectionData = insertSocialConnectionSchema.parse(req.body);
       const connection = await storage.createSocialConnection(connectionData);
-      res.json(connection);
+      // Don't expose refresh token to frontend for security
+      const sanitized = {
+        ...connection,
+        refreshToken: undefined,
+      };
+      res.json(sanitized);
     } catch (error) {
       console.error("Error creating social connection:", error);
       if (error instanceof z.ZodError) {

@@ -162,7 +162,8 @@ The application supports OAuth 2.0 authentication for Facebook and LinkedIn. To 
 3. Set environment variables:
    - `LINKEDIN_CLIENT_ID`: Your LinkedIn Client ID
    - `LINKEDIN_CLIENT_SECRET`: Your LinkedIn Client Secret
-4. Request scopes: `openid`, `profile`, `email`
+4. Request scopes: `openid`, `profile`, `email`, `offline_access`
+   - **Important**: The `offline_access` scope is required to receive refresh tokens for automatic token renewal
 
 **Security Features**:
 - CSRF protection via cryptographically secure state parameters (64-character hex)

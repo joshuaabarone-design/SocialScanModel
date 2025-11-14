@@ -55,18 +55,26 @@ export async function refreshLinkedInToken(connection: SocialConnection): Promis
       ? new Date(Date.now() + expires_in * 1000)
       : null;
 
+    // LinkedIn may rotate refresh tokens on each refresh
+    // Use new refresh token if provided, otherwise keep existing one
+    const newRefreshToken = refresh_token || connection.refreshToken;
+    
+    if (refresh_token && refresh_token !== connection.refreshToken) {
+      console.log(`🔄 LinkedIn rotated refresh token for connection ${connection.id}`);
+    }
+
     // Update connection with new token
     const updatedConnection: SocialConnection = {
       ...connection,
       accessToken: access_token,
-      refreshToken: refresh_token || connection.refreshToken,
+      refreshToken: newRefreshToken,
       tokenExpiry: expiresAt,
     };
 
-    // Save updated connection
+    // Save updated connection - ensure new refresh token is persisted
     await storage.updateSocialConnection(connection.id, {
       accessToken: access_token,
-      refreshToken: refresh_token || connection.refreshToken,
+      refreshToken: newRefreshToken,
       tokenExpiry: expiresAt,
     });
 
