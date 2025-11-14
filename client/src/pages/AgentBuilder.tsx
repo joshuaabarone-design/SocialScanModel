@@ -29,7 +29,7 @@ interface AgentDefinition {
 export default function AgentBuilder() {
   const { toast } = useToast();
   const [bucketName, setBucketName] = useState("Source Files");
-  const [filePath, setFilePath] = useState("");
+  const [filePath, setFilePath] = useState("WP Investigation People on Social Media.docx");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
   const generateMutation = useMutation({
@@ -147,11 +147,11 @@ export default function AgentBuilder() {
                 data-testid="input-filepath"
                 value={filePath}
                 onChange={(e) => setFilePath(e.target.value)}
-                placeholder="e.g., WP Investigation People on Social Media.docx"
+                placeholder="WP Investigation People on Social Media.docx"
                 disabled={generateMutation.isPending}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                The path to your .docx file in the bucket
+                Standard agent document file
               </p>
             </div>
 
