@@ -28,7 +28,7 @@ interface AgentDefinition {
 
 export default function AgentBuilder() {
   const { toast } = useToast();
-  const [bucketName, setBucketName] = useState("");
+  const [bucketName, setBucketName] = useState("Source Files");
   const [filePath, setFilePath] = useState("");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
@@ -132,11 +132,11 @@ export default function AgentBuilder() {
                 data-testid="input-bucket"
                 value={bucketName}
                 onChange={(e) => setBucketName(e.target.value)}
-                placeholder="e.g., Source Files"
+                placeholder="Source Files"
                 disabled={generateMutation.isPending}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                The name of your Supabase Storage bucket
+                All agent documents are stored in "Source Files"
               </p>
             </div>
 
