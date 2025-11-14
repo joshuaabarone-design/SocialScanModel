@@ -168,20 +168,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check Supabase configuration
+  app.get("/api/supabase/status", async (req, res) => {
+    try {
+      const url = process.env.SUPABASE_URL || '';
+      const hasKey = !!process.env.SUPABASE_ANON_KEY;
+      
+      // Show partial URL for debugging (first 30 chars + last 15 chars)
+      const urlPreview = url.length > 45 
+        ? `${url.substring(0, 30)}...${url.substring(url.length - 15)}`
+        : url;
+      
+      res.json({
+        configured: !!url && hasKey,
+        url: urlPreview,
+        hasKey: hasKey,
+        urlLength: url.length,
+        hint: "URL should be like: https://xxxxx.supabase.co"
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check status" });
+    }
+  });
+
   // List all Supabase storage buckets
   app.get("/api/supabase/buckets", async (req, res) => {
     try {
-      console.log('Attempting to list all buckets');
+      console.log('=== Attempting to list all buckets ===');
+      console.log('Supabase URL configured:', !!process.env.SUPABASE_URL);
+      console.log('Supabase Key configured:', !!process.env.SUPABASE_ANON_KEY);
       
       const buckets = await listBuckets();
       
+      console.log('Buckets result:', buckets);
+      
       if (!buckets) {
-        return res.status(404).json({ error: "Could not list buckets" });
+        console.log('ERROR: listBuckets returned null');
+        return res.status(404).json({ 
+          error: "Could not list buckets",
+          details: "listBuckets() returned null - check Supabase credentials and permissions"
+        });
       }
 
+      console.log(`SUCCESS: Found ${buckets.length} buckets`);
       res.json({ buckets });
     } catch (error) {
-      console.error("Error listing buckets:", error);
+      console.error("EXCEPTION in /api/supabase/buckets:", error);
       res.status(500).json({ error: "Failed to list buckets", details: error instanceof Error ? error.message : String(error) });
     }
   });
