@@ -26,6 +26,7 @@ export const searchRequestSchema = z.object({
   fileContent: z.string().optional(),
   fileName: z.string().optional(),
   extractedUrls: z.array(z.string()).optional(),
+  socialConnectionId: z.string().optional(),
 });
 
 export type SearchRequest = z.infer<typeof searchRequestSchema>;

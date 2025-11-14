@@ -7,10 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, Search, Loader2, Brain, Upload, FileText } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { ArrowLeft, Search, Loader2, Brain, Upload, FileText, Facebook, Linkedin } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { SocialConnection } from "@shared/schema";
 
 export default function AgentSearch() {
   const [, setLocation] = useLocation();
@@ -19,9 +21,14 @@ export default function AgentSearch() {
   const [targetName, setTargetName] = useState("");
   const [additionalInfo, setAdditionalInfo] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedConnection, setSelectedConnection] = useState<string>("");
+
+  const { data: connections } = useQuery<SocialConnection[]>({
+    queryKey: ["/api/social-connections"],
+  });
 
   const searchMutation = useMutation({
-    mutationFn: async (data: { targetType: string; targetName: string; additionalInfo?: string; file?: File }) => {
+    mutationFn: async (data: { targetType: string; targetName: string; additionalInfo?: string; file?: File; socialConnectionId?: string }) => {
       const formData = new FormData();
       formData.append('targetType', data.targetType);
       formData.append('targetName', data.targetName);
@@ -30,6 +37,9 @@ export default function AgentSearch() {
       }
       if (data.file) {
         formData.append('file', data.file);
+      }
+      if (data.socialConnectionId) {
+        formData.append('socialConnectionId', data.socialConnectionId);
       }
 
       const res = await fetch('/api/agent/search', {
@@ -91,7 +101,19 @@ export default function AgentSearch() {
       targetName: targetName.trim(),
       additionalInfo: additionalInfo.trim() || undefined,
       file: selectedFile || undefined,
+      socialConnectionId: selectedConnection || undefined,
     });
+  };
+
+  const getPlatformIcon = (platform: string) => {
+    switch (platform.toLowerCase()) {
+      case "facebook":
+        return <Facebook className="h-4 w-4" />;
+      case "linkedin":
+        return <Linkedin className="h-4 w-4" />;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -206,6 +228,32 @@ export default function AgentSearch() {
                   This helps the AI agent provide more targeted analysis
                 </p>
               </div>
+
+              {connections && connections.length > 0 && (
+                <div className="space-y-2">
+                  <Label htmlFor="social-connection">Use Connected Account (Optional)</Label>
+                  <Select value={selectedConnection} onValueChange={setSelectedConnection}>
+                    <SelectTrigger id="social-connection" data-testid="select-connection">
+                      <SelectValue placeholder="Select a connected account..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">None - Manual entry</SelectItem>
+                      {connections.map((conn) => (
+                        <SelectItem key={conn.id} value={conn.id}>
+                          <div className="flex items-center gap-2">
+                            {getPlatformIcon(conn.platform)}
+                            <span className="capitalize">{conn.platform}</span>
+                            {conn.username && <span className="text-muted-foreground">(@{conn.username})</span>}
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Automatically fetch profile data from your connected social media account
+                  </p>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="file-upload">Upload Source File (Optional)</Label>

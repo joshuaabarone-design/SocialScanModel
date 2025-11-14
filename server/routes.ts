@@ -10,6 +10,7 @@ import { downloadDocxFromStorage, listFilesInBucket, listBuckets, uploadAgentCon
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
+import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMediaFetcher";
 import { z } from "zod";
 
 const upload = multer({
@@ -62,6 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileContent: undefined as string | undefined,
         fileName: undefined as string | undefined,
         extractedUrls: undefined as string[] | undefined,
+        socialConnectionId: req.body.socialConnectionId,
       };
 
       if (req.file) {
@@ -83,6 +85,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         requestData.fileContent = fileContent;
         requestData.fileName = req.file.originalname;
         requestData.extractedUrls = urls;
+      }
+
+      // Fetch social media profile data if connection ID provided
+      if (req.body.socialConnectionId) {
+        try {
+          const connection = await storage.getSocialConnection(req.body.socialConnectionId);
+          
+          if (!connection) {
+            return res.status(404).json({ error: "Social media connection not found" });
+          }
+
+          console.log(`📱 Fetching ${connection.platform} profile data...`);
+          const profileData = await fetchSocialMediaProfile(connection);
+          const formattedData = formatProfileDataForAgent(profileData, connection.platform);
+          
+          requestData.additionalInfo = requestData.additionalInfo 
+            ? `${requestData.additionalInfo}\n\n${formattedData}`
+            : formattedData;
+          
+          console.log(`✅ Successfully fetched ${connection.platform} profile data`);
+        } catch (error) {
+          if (error instanceof Error && error.message === 'EXPIRED_TOKEN') {
+            return res.status(401).json({ 
+              error: "Your social media access token has expired. Please reconnect your account in the Connections page." 
+            });
+          }
+          if (error instanceof Error && error.message === 'RATE_LIMIT') {
+            return res.status(429).json({ 
+              error: "Social media API rate limit exceeded. Please try again later." 
+            });
+          }
+          console.error("Error fetching social media profile:", error);
+          return res.status(500).json({ 
+            error: `Failed to fetch social media profile: ${error instanceof Error ? error.message : 'Unknown error'}` 
+          });
+        }
       }
 
       // Validate request body

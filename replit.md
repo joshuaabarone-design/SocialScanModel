@@ -4,6 +4,8 @@
 
 PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses OpenAI's GPT models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
 
+**NEW: Social Media Integration** - Users can now connect their Facebook or LinkedIn accounts to automatically fetch profile data for analysis. The agent can access connected accounts directly instead of requiring manual data entry.
+
 The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. The application uses a **hybrid URL handling approach**: user-uploaded files treat URLs as citations only (secure), while the Agent Builder (admin-controlled) fetches and caches URL content to create comprehensive agent definitions. Results are presented through a modern dashboard interface with data visualizations.
 
 ## User Preferences
@@ -20,6 +22,8 @@ Preferred communication style: Simple, everyday language.
 - `/` and `/search` - Agent search interface
 - `/results/:id` - Individual analysis results display
 - `/history` - Search history listing
+- `/agent-builder` - Agent configuration generator from Word documents
+- `/connections` - Social media account management
 
 **State Management**: 
 - TanStack Query (React Query) for server state management, data fetching, and caching
@@ -85,9 +89,17 @@ Preferred communication style: Simple, everyday language.
 - Agent configuration
 
 **Data Storage Strategy**: 
-- In-memory storage (`MemStorage` class) for search results during runtime
+- In-memory storage (`MemStorage` class) for search results and social connections during runtime
 - No persistent database currently implemented (Drizzle ORM configured but not actively used)
-- Schema definitions exist in `shared/schema.ts` for PostgreSQL tables (agent_configs, search_results) indicating future database integration is planned
+- Schema definitions exist in `shared/schema.ts` for PostgreSQL tables (agent_configs, search_results, social_connections)
+- **Security Note**: Social media access tokens are currently stored in plaintext in memory and will be lost on server restart. For production use, implement encrypted persistent storage and proper OAuth refresh token flow.
+
+**Social Media Integration**:
+- Manual access token input for Facebook and LinkedIn
+- Tokens stored in-memory (MemStorage) for development/testing
+- Profile data fetching with error handling for expired tokens and rate limits
+- Minimal data collection (name, headline, location only)
+- Optional integration - users can still upload files or provide manual information
 
 ### Key Architectural Decisions
 
