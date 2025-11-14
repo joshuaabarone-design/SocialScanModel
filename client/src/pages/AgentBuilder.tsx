@@ -28,7 +28,7 @@ interface AgentDefinition {
 
 export default function AgentBuilder() {
   const { toast } = useToast();
-  const [bucketName, setBucketName] = useState("Source Files");
+  const [bucketName, setBucketName] = useState("test");
   const [filePath, setFilePath] = useState("WP Investigation People on Social Media.docx");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
@@ -138,58 +138,18 @@ export default function AgentBuilder() {
 
           <div className="space-y-4">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => refetchBuckets()}
-                  data-testid="button-list-buckets"
-                  type="button"
-                  disabled={bucketsLoading}
-                >
-                  {bucketsLoading ? (
-                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-3 w-3 mr-1" />
-                  )}
-                  Show Buckets
-                </Button>
-              </div>
+              <Label htmlFor="bucketName" data-testid="label-bucket">Supabase Bucket Name</Label>
               <Input
                 id="bucketName"
                 data-testid="input-bucket"
                 value={bucketName}
                 onChange={(e) => setBucketName(e.target.value)}
-                placeholder="agent-configs"
+                placeholder="test"
                 disabled={generateMutation.isPending}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Click "Show Buckets" to see available storage buckets
+                Enter your bucket name from <a href={`https://supabase.com/dashboard/project/${process.env.SUPABASE_URL?.match(/https:\/\/([^.]+)/)?.[1]}/storage/buckets`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Supabase Dashboard → Storage</a>
               </p>
-              
-              {bucketsData && bucketsData.buckets && (
-                <div className="mt-2 p-2 bg-muted/50 rounded text-xs">
-                  <p className="font-semibold mb-1">Available Buckets:</p>
-                  {bucketsData.buckets.length > 0 ? (
-                    <ul className="space-y-1">
-                      {bucketsData.buckets.map((bucket: any, idx: number) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setBucketName(bucket.name)}
-                            className="text-primary hover:underline text-left font-mono"
-                          >
-                            {bucket.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground">No buckets found</p>
-                  )}
-                </div>
-              )}
             </div>
 
             <div>
