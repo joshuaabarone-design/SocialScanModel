@@ -9,6 +9,7 @@ import SearchResults from "@/pages/SearchResults";
 import SearchHistory from "@/pages/SearchHistory";
 import AgentBuilder from "@/pages/AgentBuilder";
 import Connections from "@/pages/Connections";
+import Privacy from "@/pages/Privacy";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/history" component={SearchHistory} />
       <Route path="/agent-builder" component={AgentBuilder} />
       <Route path="/connections" component={Connections} />
+      <Route path="/privacy" component={Privacy} />
       <Route component={NotFound} />
     </Switch>
   );
