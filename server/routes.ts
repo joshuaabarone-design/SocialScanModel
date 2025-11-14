@@ -89,16 +89,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = searchRequestSchema.parse(requestData);
 
       // Get agent configuration from Supabase (with fallback)
+      console.log("🔍 Loading active agent configuration from Supabase...");
       const configText = await getAgentConfigFromStorage();
       
       let agentInstructions: string;
       
       if (!configText) {
-        console.warn("Agent configuration not found in Supabase, using fallback instructions");
+        console.warn("⚠️  Agent configuration not found in Supabase, using fallback instructions");
         agentInstructions = "You are an expert psychological analyst specializing in behavioral profiling and personality assessment. Your task is to analyze individuals or organizations based on the information provided and generate comprehensive psychological profiles.\n\nWhen analyzing targets:\n- Consider personality traits, behavioral patterns, values, and motivations\n- Identify hobbies, interests, and lifestyle preferences\n- Assess demographic characteristics and professional tendencies\n- Base your analysis on both explicit information and implicit patterns\n- Provide specific, actionable insights rather than generic statements\n- Use evidence-based psychological frameworks when appropriate\n\nYour analysis should be thorough, nuanced, and grounded in the available data while acknowledging limitations.";
       } else {
         try {
           const config = JSON.parse(configText);
+          console.log(`✅ Loaded active agent: "${config.name || 'Unnamed Agent'}"`);
           agentInstructions = config.systemPrompt || config.instructions || config.prompt || "You are a helpful AI agent that analyzes social media presence.";
         } catch (parseError) {
           console.error("Error parsing agent config, using fallback:", parseError);
@@ -353,10 +355,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save to Supabase as agent-config.json if requested
       if (saveToSupabase) {
         const configJson = JSON.stringify(agentDefinition, null, 2);
+        console.log("📝 Saving generated agent to Supabase (agent-configs/agent-config.json)...");
         const uploadSuccess = await uploadAgentConfig(configJson);
         
-        if (!uploadSuccess) {
-          console.warn("Failed to upload agent config to Supabase, but continuing");
+        if (uploadSuccess) {
+          console.log("✅ Agent configuration saved successfully - this is now the ACTIVE agent!");
+        } else {
+          console.warn("❌ Failed to upload agent config to Supabase, but continuing");
         }
       }
 

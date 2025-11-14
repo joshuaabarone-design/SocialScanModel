@@ -42,6 +42,8 @@ export async function getAgentConfigFromStorage(filename: string = 'agent-config
 export async function uploadAgentConfig(config: string, filename: string = 'agent-config.json'): Promise<boolean> {
   try {
     const supabase = getSupabaseClient();
+    console.log(`Uploading to Supabase: agent-configs/${filename}`);
+    
     const { error } = await supabase
       .storage
       .from('agent-configs')
@@ -50,13 +52,14 @@ export async function uploadAgentConfig(config: string, filename: string = 'agen
       });
 
     if (error) {
-      console.error('Error uploading agent config:', error);
+      console.error('Supabase upload error:', error);
       return false;
     }
 
+    console.log(`Successfully uploaded ${filename} to agent-configs bucket`);
     return true;
   } catch (error) {
-    console.error('Error uploading agent config:', error);
+    console.error('Exception uploading agent config:', error);
     return false;
   }
 }
