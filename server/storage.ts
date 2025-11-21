@@ -5,6 +5,12 @@ export interface IStorage {
   createSearchResult(result: InsertSearchResult): Promise<SearchResult>;
   getSearchResult(id: string): Promise<SearchResult | undefined>;
   getAllSearchResults(): Promise<SearchResult[]>;
+  updateSearchResultBRS(id: string, brsData: {
+    brsStatus?: string | null;
+    brsTone?: string | null;
+    brsError?: string | null;
+    brsSentAt?: Date | null;
+  }): Promise<SearchResult | undefined>;
   
   createSocialConnection(connection: InsertSocialConnection): Promise<SocialConnection>;
   getSocialConnection(id: string): Promise<SocialConnection | undefined>;
@@ -29,6 +35,10 @@ export class MemStorage implements IStorage {
       ...insertResult,
       id,
       createdAt: new Date(),
+      brsStatus: null,
+      brsTone: null,
+      brsError: null,
+      brsSentAt: null,
     };
     this.searchResults.set(id, result);
     return result;
@@ -42,6 +52,26 @@ export class MemStorage implements IStorage {
     return Array.from(this.searchResults.values()).sort(
       (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
     );
+  }
+
+  async updateSearchResultBRS(id: string, brsData: {
+    brsStatus?: string | null;
+    brsTone?: string | null;
+    brsError?: string | null;
+    brsSentAt?: Date | null;
+  }): Promise<SearchResult | undefined> {
+    const existing = this.searchResults.get(id);
+    if (!existing) return undefined;
+
+    const updated: SearchResult = {
+      ...existing,
+      brsStatus: brsData.brsStatus ?? existing.brsStatus,
+      brsTone: brsData.brsTone ?? existing.brsTone,
+      brsError: brsData.brsError ?? existing.brsError,
+      brsSentAt: brsData.brsSentAt ?? existing.brsSentAt,
+    };
+    this.searchResults.set(id, updated);
+    return updated;
   }
 
   async createSocialConnection(insertConnection: InsertSocialConnection): Promise<SocialConnection> {

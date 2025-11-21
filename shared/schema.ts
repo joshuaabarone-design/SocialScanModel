@@ -38,6 +38,10 @@ export const searchResults = pgTable("search_results", {
   targetName: text("target_name").notNull(),
   results: jsonb("results").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  brsStatus: text("brs_status"),
+  brsTone: text("brs_tone"),
+  brsError: text("brs_error"),
+  brsSentAt: timestamp("brs_sent_at"),
 });
 
 export const insertSearchResultSchema = createInsertSchema(searchResults).omit({

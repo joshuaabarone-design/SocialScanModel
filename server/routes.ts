@@ -14,6 +14,8 @@ import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMedi
 import { ensureValidToken } from "./tokenRefresh";
 import oauthRouter from "./oauth";
 import { z } from "zod";
+import { isBRSEnabled, sendProfileToBRSWithRetry } from "./socialscan/bridgeToBRS";
+import type { BRSProfile } from "./socialscan/bridgeToBRS";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -178,6 +180,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         targetName: validatedData.targetName,
         results: searchResults,
       });
+
+      // Send profile to BRS asynchronously (don't block response)
+      if (isBRSEnabled) {
+        const brsProfile: BRSProfile = {
+          targetType: validatedData.targetType,
+          targetName: validatedData.targetName,
+          results: searchResults,
+          timestamp: storedResult.createdAt.toISOString(),
+          requestMetadata: {
+            searchId: storedResult.id,
+            additionalInfo: validatedData.additionalInfo,
+            socialConnectionUsed: !!validatedData.socialConnectionId,
+          },
+        };
+
+        // Fire and forget with error handling
+        sendProfileToBRSWithRetry(brsProfile, 3)
+          .then(async (result) => {
+            if (result.success && result.response) {
+              await storage.updateSearchResultBRS(storedResult.id, {
+                brsStatus: result.response.status || 'success',
+                brsTone: result.response.tone_prompt || null,
+                brsError: null,
+                brsSentAt: new Date(),
+              });
+            } else if (result.error) {
+              await storage.updateSearchResultBRS(storedResult.id, {
+                brsStatus: 'failed',
+                brsTone: null,
+                brsError: result.error,
+                brsSentAt: new Date(),
+              });
+            }
+          })
+          .catch((error) => {
+            console.error('Unexpected error in BRS integration:', error);
+          });
+      }
 
       res.json({
         id: storedResult.id,
