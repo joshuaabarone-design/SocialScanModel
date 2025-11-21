@@ -117,6 +117,22 @@ Preferred communication style: Simple, everyday language.
   - Profile data formatted and integrated into agent analysis
 - **Optional Integration**: Users can still upload files or provide manual information without connecting accounts
 
+**BRS (Behavioral Risk System) Integration**:
+- **Purpose**: Automatically forwards psychological profile data to the owner's BRS system after each analysis completes
+- **Implementation**: Async fire-and-forget pattern at `server/socialscan/bridgeToBRS.ts`
+- **Configuration**: Requires both `BRS_API_URL` and `BRS_API_KEY` environment variables (validated together at startup)
+- **Retry Logic**: 
+  - 3 attempts with exponential backoff (1s, 2s, 4s capped at 10s max)
+  - Retries only on transient failures (5xx, network errors)
+  - Terminal failures (4xx) logged and stored without retry
+- **Metadata Storage**: 
+  - `brsStatus`: "success" | "error" | null
+  - `brsTone`: tone_prompt from BRS (populated on success)
+  - `brsError`: error message (populated on failure)
+  - `brsSentAt`: timestamp of delivery attempt
+- **Behavior**: Analysis succeeds regardless of BRS status; failures don't impact user-facing results
+- **Security**: BRS credentials stored in Replit Secrets; payload includes target metadata, analysis results, and request context
+
 ### Key Architectural Decisions
 
 **Agent Configuration via Storage**:
