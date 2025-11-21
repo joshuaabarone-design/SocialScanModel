@@ -207,7 +207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               });
             } else if (result.error) {
               await storage.updateSearchResultBRS(storedResult.id, {
-                brsStatus: 'failed',
+                brsStatus: 'error',
                 brsTone: null,
                 brsError: result.error,
                 brsSentAt: new Date(),
