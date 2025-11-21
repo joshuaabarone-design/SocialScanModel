@@ -200,7 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .then(async (result) => {
             if (result.success && result.response) {
               await storage.updateSearchResultBRS(storedResult.id, {
-                brsStatus: result.response.status || 'success',
+                brsStatus: 'success',
                 brsTone: result.response.tone_prompt || null,
                 brsError: null,
                 brsSentAt: new Date(),
