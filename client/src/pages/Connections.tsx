@@ -1,27 +1,15 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { AppHeader } from "@/components/AppHeader";
-import { Loader2, Trash2, Facebook, Linkedin, Plus } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Loader2, Trash2, Facebook, Linkedin, ShieldCheck, ExternalLink } from "lucide-react";
 import type { SocialConnection } from "@shared/schema";
 
 export default function Connections() {
   const { toast } = useToast();
-  const [platform, setPlatform] = useState<string>("");
-  const [username, setUsername] = useState("");
-  const [accessToken, setAccessToken] = useState("");
 
   // Handle OAuth callback success/error from query params
   useEffect(() => {
@@ -48,7 +36,7 @@ export default function Connections() {
         facebook_auth_failed: 'Facebook authorization failed. Please try again.',
         linkedin_auth_failed: 'LinkedIn authorization failed. Please try again.',
         no_code: 'No authorization code received from provider.',
-        invalid_state: 'Security validation failed. This might be a CSRF attack attempt.',
+        invalid_state: 'Security validation failed. Please try again.',
         facebook_connection_failed: 'Failed to complete Facebook connection.',
         linkedin_connection_failed: 'Failed to complete LinkedIn connection.',
       };
@@ -64,29 +52,6 @@ export default function Connections() {
 
   const { data: connections, isLoading } = useQuery<SocialConnection[]>({
     queryKey: ["/api/social-connections"],
-  });
-
-  const createMutation = useMutation({
-    mutationFn: async (data: { platform: string; username?: string; accessToken: string }) => {
-      return await apiRequest("POST", "/api/social-connections", data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/social-connections"] });
-      toast({
-        title: "Connection added",
-        description: "Your social media account has been connected successfully.",
-      });
-      setPlatform("");
-      setUsername("");
-      setAccessToken("");
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Failed to connect account",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
   });
 
   const deleteMutation = useMutation({
@@ -109,23 +74,6 @@ export default function Connections() {
     },
   });
 
-  const handleAddConnection = () => {
-    if (!platform || !accessToken) {
-      toast({
-        title: "Missing information",
-        description: "Please select a platform and enter your access token.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    createMutation.mutate({
-      platform,
-      username: username || undefined,
-      accessToken,
-    });
-  };
-
   const getPlatformIcon = (platformName: string) => {
     switch (platformName.toLowerCase()) {
       case "facebook":
@@ -135,6 +83,18 @@ export default function Connections() {
       default:
         return null;
     }
+  };
+
+  const handleFacebookConnect = () => {
+    window.location.href = '/auth/facebook';
+  };
+
+  const handleLinkedInConnect = () => {
+    window.location.href = '/auth/linkedin';
+  };
+
+  const isConnected = (platform: string) => {
+    return connections?.some(c => c.platform.toLowerCase() === platform.toLowerCase());
   };
 
   return (
@@ -147,185 +107,126 @@ export default function Connections() {
             Social Media Connections
           </h1>
           <p className="text-muted-foreground">
-            Connect your social media accounts to allow the agent to analyze your profile data
+            Connect your social media accounts to allow the agent to analyze profile data for psychological profiling
           </p>
         </div>
 
-      <Card className="p-6 mb-6">
-        <h2 className="text-xl font-semibold mb-4">Connect via OAuth (Recommended)</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          Click a button below to securely connect your account through official OAuth login
-        </p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Button
-            variant="outline"
-            className="h-12 gap-2"
-            onClick={() => window.location.href = '/auth/facebook'}
-            data-testid="button-oauth-facebook"
-          >
-            <Facebook className="h-5 w-5" />
-            Connect with Facebook
-          </Button>
+        <Card className="p-6 mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <ShieldCheck className="h-5 w-5 text-primary" />
+            <h2 className="text-xl font-semibold">Connect Your Accounts</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-6">
+            Click a button below to securely log in through the official platform. 
+            Your password is entered directly on Facebook or LinkedIn - we never see it.
+          </p>
           
-          <Button
-            variant="outline"
-            className="h-12 gap-2"
-            onClick={() => window.location.href = '/auth/linkedin'}
-            data-testid="button-oauth-linkedin"
-          >
-            <Linkedin className="h-5 w-5" />
-            Connect with LinkedIn
-          </Button>
-        </div>
-      </Card>
-
-      <Card className="p-6 mb-6">
-        <h2 className="text-xl font-semibold mb-4">Manual Connection (Advanced)</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          For developers: manually enter an access token if you have one
-        </p>
-        
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="platform" data-testid="label-platform">
-              Platform
-            </Label>
-            <Select value={platform} onValueChange={setPlatform}>
-              <SelectTrigger id="platform" data-testid="select-platform">
-                <SelectValue placeholder="Select platform" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="facebook">Facebook</SelectItem>
-                <SelectItem value="linkedin">LinkedIn</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <Label htmlFor="username" data-testid="label-username">
-              Username (Optional)
-            </Label>
-            <Input
-              id="username"
-              data-testid="input-username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Your username or profile name"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="accessToken" data-testid="label-token">
-              Access Token
-            </Label>
-            <Input
-              id="accessToken"
-              data-testid="input-token"
-              type="password"
-              value={accessToken}
-              onChange={(e) => setAccessToken(e.target.value)}
-              placeholder="Paste your OAuth access token here"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              {platform === "facebook" && (
-                <>
-                  Get your token from{" "}
-                  <a
-                    href="https://developers.facebook.com/tools/explorer"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Facebook Graph API Explorer
-                  </a>
-                </>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Button
+              variant={isConnected('facebook') ? "secondary" : "outline"}
+              className="h-14 gap-3 text-base"
+              onClick={handleFacebookConnect}
+              disabled={isConnected('facebook')}
+              data-testid="button-oauth-facebook"
+            >
+              <Facebook className="h-6 w-6" />
+              {isConnected('facebook') ? (
+                <span>Facebook Connected</span>
+              ) : (
+                <span>Connect with Facebook</span>
               )}
-              {platform === "linkedin" && (
-                <>
-                  Get your token from{" "}
-                  <a
-                    href="https://www.linkedin.com/developers/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    LinkedIn Developer Portal
-                  </a>
-                </>
+            </Button>
+            
+            <Button
+              variant={isConnected('linkedin') ? "secondary" : "outline"}
+              className="h-14 gap-3 text-base"
+              onClick={handleLinkedInConnect}
+              disabled={isConnected('linkedin')}
+              data-testid="button-oauth-linkedin"
+            >
+              <Linkedin className="h-6 w-6" />
+              {isConnected('linkedin') ? (
+                <span>LinkedIn Connected</span>
+              ) : (
+                <span>Connect with LinkedIn</span>
               )}
-              {!platform && "Select a platform first to see instructions"}
-            </p>
+            </Button>
           </div>
 
-          <Button
-            onClick={handleAddConnection}
-            disabled={createMutation.isPending}
-            data-testid="button-add-connection"
-            className="w-full"
-          >
-            {createMutation.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Adding Connection...
-              </>
-            ) : (
-              <>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Connection
-              </>
-            )}
-          </Button>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <h2 className="text-xl font-semibold mb-4">Connected Accounts</h2>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin" />
+          <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+            <h3 className="font-medium text-sm mb-2 flex items-center gap-2">
+              <ExternalLink className="h-4 w-4" />
+              How it works
+            </h3>
+            <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+              <li>Click the connect button for your platform</li>
+              <li>You'll be redirected to Facebook/LinkedIn's secure login page</li>
+              <li>Enter your username and password there</li>
+              <li>Grant permission for basic profile access</li>
+              <li>You'll be redirected back here automatically</li>
+            </ol>
           </div>
-        ) : connections && connections.length > 0 ? (
-          <div className="space-y-3">
-            {connections.map((connection) => (
-              <div
-                key={connection.id}
-                className="flex items-center justify-between p-4 border rounded-lg"
-                data-testid={`connection-${connection.platform}`}
-              >
-                <div className="flex items-center gap-3">
-                  {getPlatformIcon(connection.platform)}
-                  <div>
-                    <p className="font-medium capitalize" data-testid={`text-platform-${connection.id}`}>
-                      {connection.platform}
-                    </p>
-                    {connection.username && (
-                      <p className="text-sm text-muted-foreground" data-testid={`text-username-${connection.id}`}>
-                        @{connection.username}
-                      </p>
-                    )}
-                  </div>
-                </div>
+        </Card>
 
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => deleteMutation.mutate(connection.id)}
-                  disabled={deleteMutation.isPending}
-                  data-testid={`button-delete-${connection.id}`}
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold mb-4">Connected Accounts</h2>
+
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          ) : connections && connections.length > 0 ? (
+            <div className="space-y-3">
+              {connections.map((connection) => (
+                <div
+                  key={connection.id}
+                  className="flex items-center justify-between p-4 border rounded-lg"
+                  data-testid={`connection-${connection.platform}`}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      {getPlatformIcon(connection.platform)}
+                    </div>
+                    <div>
+                      <p className="font-medium capitalize" data-testid={`text-platform-${connection.id}`}>
+                        {connection.platform}
+                      </p>
+                      {connection.username && (
+                        <p className="text-sm text-muted-foreground" data-testid={`text-username-${connection.id}`}>
+                          {connection.username}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => deleteMutation.mutate(connection.id)}
+                    disabled={deleteMutation.isPending}
+                    data-testid={`button-delete-${connection.id}`}
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Disconnect
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                <ShieldCheck className="h-8 w-8 text-muted-foreground" />
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-center text-muted-foreground py-8" data-testid="text-no-connections">
-            No accounts connected yet. Add your first connection above.
-          </p>
-        )}
-      </Card>
+              <p className="text-muted-foreground" data-testid="text-no-connections">
+                No accounts connected yet
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Connect a social media account above to get started
+              </p>
+            </div>
+          )}
+        </Card>
       </main>
     </div>
   );
