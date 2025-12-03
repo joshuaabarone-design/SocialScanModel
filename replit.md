@@ -75,6 +75,13 @@ Preferred communication style: Simple, everyday language.
 - **Hobbies & Interests**: Identified hobbies with confidence scores
 - **Key Insights**: Actionable insights from the analysis
 
+**Web Research & Data Gathering**:
+- **Automatic Web Scraping**: Searches DuckDuckGo for target information before analysis
+- Implementation in `server/webScraper.ts` using jsdom for HTML parsing
+- Extracts content from multiple search result pages (configurable limit)
+- Formats web sources for Gemini with source URLs for transparency
+- Adds 'web' type entries to data sources with cyan globe icon in UI
+
 **File Upload and URL Processing** (User Uploads):
 - Multer middleware for handling file uploads (max 5MB)
 - Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
