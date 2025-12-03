@@ -55,13 +55,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const apiKey = req.headers["x-api-key"] || req.headers["authorization"]?.replace("Bearer ", "");
       const expectedKey = process.env.AGENTFORGE_API_KEY;
 
-      if (!expectedKey) {
-        return res.status(500).json({ 
-          error: "AGENTFORGE_API_KEY not configured on server" 
-        });
-      }
-
-      if (!apiKey || apiKey !== expectedKey) {
+      // If API key is configured, require it; otherwise allow open access
+      if (expectedKey && apiKey !== expectedKey) {
         return res.status(401).json({ error: "Invalid or missing API key" });
       }
 
