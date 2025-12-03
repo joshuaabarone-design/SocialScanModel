@@ -2,13 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
-import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage, getSourcesCacheFromReplitStorage, saveSourcesCacheToReplitStorage } from "./agentStorage";
+import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage } from "./agentStorage";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
-import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
-import { buildAgentDefinitionFromDocument } from "./agentBuilder";
-import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
 import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMediaFetcher";
 import { ensureValidToken } from "./tokenRefresh";
 import oauthRouter from "./oauth";
@@ -315,79 +312,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to check status" });
-    }
-  });
-
-  // Generate agent definition from document text (simplified - accepts text directly)
-  app.post("/api/agent/generate-definition", async (req, res) => {
-    try {
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(400).json({ 
-          error: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
-        });
-      }
-
-      const { documentText, saveToStorage = true, fetchSources = true } = req.body;
-
-      if (!documentText) {
-        return res.status(400).json({ 
-          error: "documentText is required" 
-        });
-      }
-
-      const urls = extractUrls(documentText);
-      console.log(`Found ${urls.length} URLs in document`);
-
-      let sourcesCache: SourcesCache | undefined;
-      let existingCache = null;
-
-      if (fetchSources && urls.length > 0) {
-        existingCache = await getSourcesCacheFromReplitStorage();
-        
-        if (existingCache) {
-          console.log("Using existing sources cache from Replit storage");
-          sourcesCache = existingCache;
-        } else {
-          console.log("No existing cache - fetching sources now...");
-          sourcesCache = await fetchMultipleSources(urls, 10);
-          await saveSourcesCacheToReplitStorage(sourcesCache);
-          console.log("Sources cache saved to Replit storage");
-        }
-      }
-
-      const agentDefinition = await buildAgentDefinitionFromDocument(documentText, sourcesCache);
-
-      if (!agentDefinition.name || !agentDefinition.description || !agentDefinition.systemPrompt) {
-        console.error("Invalid agent definition generated:", agentDefinition);
-        return res.status(500).json({ 
-          error: "Generated agent definition is invalid - missing required fields" 
-        });
-      }
-
-      if (saveToStorage) {
-        const configJson = JSON.stringify(agentDefinition, null, 2);
-        console.log("📝 Saving generated agent to Replit storage...");
-        const uploadSuccess = await saveAgentConfigToReplitStorage(configJson);
-        
-        if (uploadSuccess) {
-          console.log("✅ Agent configuration saved - this is now the ACTIVE agent!");
-        } else {
-          console.warn("❌ Failed to save agent config, but continuing");
-        }
-      }
-
-      res.json({
-        ...agentDefinition,
-        meta: {
-          urlsFound: urls.length,
-          sourcesFetched: sourcesCache ? Object.keys(sourcesCache).length : 0,
-          usedCache: !!existingCache,
-        }
-      });
-    } catch (error) {
-      console.error("Error generating agent definition:", error);
-      const errorMessage = error instanceof Error ? error.message : "Failed to generate agent definition";
-      res.status(500).json({ error: errorMessage });
     }
   });
 

@@ -147,13 +147,6 @@ export default function AgentSearch() {
               </Button>
               <Button 
                 variant="outline"
-                onClick={() => setLocation("/agent-builder")}
-                data-testid="button-agent-builder"
-              >
-                Agent Builder
-              </Button>
-              <Button 
-                variant="outline"
                 onClick={() => setLocation("/history")}
                 data-testid="button-history"
               >
@@ -170,7 +163,7 @@ export default function AgentSearch() {
           <div className="text-center space-y-4">
             <h1 className="text-4xl font-bold">GPT Agent Search</h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              The AI agent retrieves configuration from Supabase and searches social media for psychological insights
+              AI-powered psychological profiling and behavioral analysis
             </p>
           </div>
 

@@ -22,7 +22,6 @@ Preferred communication style: Simple, everyday language.
 - `/` and `/search` - Agent search interface
 - `/results/:id` - Individual analysis results display
 - `/history` - Search history listing
-- `/agent-builder` - Agent configuration generator from Word documents
 - `/connections` - Social media account management
 
 **State Management**: 
@@ -59,32 +58,12 @@ Preferred communication style: Simple, everyday language.
 - **Agent Forge Integration**: Configurations pushed via `POST /api/agent/push`
 - Structured JSON response schema for analysis results enforced via Zod validation
 - Fallback instructions if configuration is unavailable
-- **Auto-generate agent definitions from text** (via Agent Builder page)
-  - Paste document text directly
-  - Uses GPT-4o-mini to analyze content and extract agent configuration
-  - Automatically creates structured agent definitions with system prompts, knowledge scope, behavior rules, tasks, and risk limits
-  - Saves generated configuration locally
 
 **File Upload and URL Processing** (User Uploads):
 - Multer middleware for handling file uploads (max 5MB)
 - Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
 - URL extraction using regex pattern matching
 - Extracted URLs are passed to GPT as source citations only (URLs are NOT fetched to prevent SSRF attacks)
-
-**Source Fetching and Caching** (Agent Builder Only):
-- **Admin-controlled workflow**: Only the system administrator uploads documents and triggers agent generation
-- URL fetching with comprehensive security validation:
-  - Blocks all private IPv4 ranges (10.x, 172.16-31.x, 192.168.x, 127.x, 169.254.x, carrier-grade NAT, test networks, multicast, reserved)
-  - Blocks all private IPv6 ranges (loopback, link-local, unique local, IPv4-mapped)
-  - Validates DNS resolution to ensure hostnames don't resolve to private IPs
-  - Blocks localhost, internal domains (.local, .internal, .corp), and metadata services
-  - Fails closed: blocks URLs if DNS resolution fails
-- **Security Context**: Since this is admin-controlled (admin uploads trusted documents), the risk surface is limited to processing malicious documents from compromised sources
-- **Known Limitation**: DNS rebinding attacks are theoretically possible but mitigated by admin-only access control
-- Fetches URL content using jsdom for HTML parsing
-- Caches fetched sources locally (`data/sources-cache.json`)
-- First run: fetches and caches sources; subsequent runs: uses cached data
-- Integration with agent generation to create comprehensive definitions using both document and source materials
 
 **Data Validation**: Zod schemas for runtime type checking of:
 - Search requests (target type, name, additional info, file content, extracted URLs)
