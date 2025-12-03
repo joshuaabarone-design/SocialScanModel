@@ -18,6 +18,21 @@ export const insertAgentConfigSchema = createInsertSchema(agentConfigs).omit({
 export type InsertAgentConfig = z.infer<typeof insertAgentConfigSchema>;
 export type AgentConfig = typeof agentConfigs.$inferSelect;
 
+// Agent configuration validation schema for /api/agent/push
+export const agentConfigPushSchema = z.object({
+  name: z.string().min(1, "Agent name is required"),
+  profileDefinition: z.string().optional().default("Psychological Profile"),
+  description: z.string().optional(),
+  systemPrompt: z.string().optional(),
+  instructions: z.string().optional(),
+  version: z.string().optional(),
+}).refine(
+  (data) => data.systemPrompt || data.instructions,
+  { message: "Either systemPrompt or instructions must be provided" }
+);
+
+export type AgentConfigPush = z.infer<typeof agentConfigPushSchema>;
+
 // Search request schema
 export const searchRequestSchema = z.object({
   targetType: z.enum(["person", "entity"]),

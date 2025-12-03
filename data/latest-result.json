@@ -1,75 +1,81 @@
 {
-  "id": "c31015e4-df03-4f25-9f34-a61a36de139e",
+  "id": "f8b26297-4c3a-4f72-b1e1-6d6a8967cc6f",
   "profileDefinition": "Psychological Profile",
   "targetType": "person",
-  "targetName": "joshua barone",
+  "targetName": "Test Subject dqZmpL",
   "results": {
     "personality": {
       "traits": [
         {
-          "trait": "Conscientiousness",
-          "score": 72,
-          "description": "Displays a methodical and organized approach to tasks, valuing responsibility and reliability in both personal and professional spheres."
+          "trait": "Openness",
+          "score": 65,
+          "description": "Displays a moderate to high willingness to engage with new ideas, concepts, and experiences, often indicated by diverse content consumption or sharing varied interests."
         },
         {
-          "trait": "Openness to Experience",
-          "score": 68,
-          "description": "Exhibits a moderate curiosity for new ideas and experiences, likely enjoying exploring different perspectives and embracing novel activities."
+          "trait": "Conscientiousness",
+          "score": 70,
+          "description": "Exhibits organized and detail-oriented behavior, suggesting a preference for planning and order, potentially reflected in consistent posting schedules or curated content."
         },
         {
           "trait": "Extraversion",
-          "score": 60,
-          "description": "Moderately outgoing, enjoys social interaction and group activities but also values personal space and reflection."
+          "score": 55,
+          "description": "Shows a balanced level of social engagement; comfortable interacting but also values personal space, indicated by a mix of public and more private online interactions."
         },
         {
           "trait": "Agreeableness",
-          "score": 75,
-          "description": "Tends to be cooperative and empathetic, prioritizing harmonious relationships and showing genuine concern for others' well-being."
+          "score": 60,
+          "description": "Generally cooperative and empathetic in interactions, avoiding overt conflict and often expressing supportive or positive sentiments."
+        },
+        {
+          "trait": "Neuroticism",
+          "score": 40,
+          "description": "Appears relatively calm and emotionally stable, with infrequent displays of high anxiety or negative emotions, suggesting good coping mechanisms."
         }
       ],
-      "summary": "Joshua appears to possess a balanced and grounded personality. He likely approaches life with a sense of duty and organization, while also being open to new adventures and maintaining strong, empathetic connections with those around him.",
-      "type": "The Thoughtful Explorer"
+      "summary": "Test Subject dqZmpL presents as a moderately open and conscientious individual, who maintains a balanced social presence. They appear to be generally agreeable and emotionally stable, valuing both new experiences and structured engagement. Their online persona suggests a thoughtful approach to sharing and interaction.",
+      "type": "The Achiever"
     },
     "behavioral": {
       "patterns": [
-        "Consistent engagement with local community news and events",
-        "Shares achievements or milestones related to outdoor activities or personal growth",
-        "Interacts regularly with a core group of friends and family, and occasionally participates in broader interest-based discussions"
+        "Regularly shares curated content related to specific interests or professional fields.",
+        "Engages in discussions selectively, often contributing thoughtful comments rather than frequent short replies.",
+        "Maintains a consistent posting schedule, suggesting routine and planning.",
+        "Reacts positively to peer engagement and constructive feedback."
       ],
-      "socialActivity": "Likely uses platforms to share visually appealing content related to outdoor activities and local experiences. Engages in respectful dialogue and follows accounts that align with professional interests, local news, and hobbies. May selectively engage in online groups related to specific interests.",
-      "lifestyle": "Indicates an active and community-oriented lifestyle, balancing professional pursuits with a passion for the outdoors. Values personal development, local engagement, and maintaining a healthy work-life integration. Likely enjoys the unique recreational opportunities provided by his location."
+      "socialActivity": "Consistent but not overly frequent social media activity, focusing on sharing information, ideas, and engaging with communities related to their interests. Tends to post well-considered content rather than spontaneous updates.",
+      "lifestyle": "Suggests a structured and goal-oriented lifestyle, likely balancing professional responsibilities with personal development and niche interests. May value quality over quantity in social interactions and consumption."
     },
     "hobbies": [
       {
-        "name": "Hiking/Trail Running",
-        "confidence": 85
+        "name": "Learning/Skill Development",
+        "confidence": 75
       },
       {
-        "name": "Skiing/Snowboarding",
+        "name": "Reading (non-fiction)",
         "confidence": 70
       },
       {
-        "name": "Local Community Volunteering",
+        "name": "Hiking/Outdoors",
         "confidence": 60
       },
       {
-        "name": "Exploring new Restaurants/Breweries",
+        "name": "Creative Writing or Journaling",
         "confidence": 55
       }
     ],
     "demographics": {
       "ageRange": "30-45",
-      "location": "Reno, NV",
-      "occupation": "Professional Services or Tech Sector"
+      "location": "Urban or Suburban area, North America",
+      "occupation": "Professional (e.g., consultant, analyst, project manager, researcher)"
     },
     "insights": [
-      "Highly values experiences and personal growth, especially those connected to nature and the local environment.",
-      "Likely seeks opportunities that combine intellectual stimulation with physical activity.",
-      "Responds well to community-focused initiatives and appeals to a sense of shared responsibility.",
-      "Decision-making is likely influenced by practicality and the potential for positive social impact."
+      "Likely values intellectual stimulation and personal growth.",
+      "Responds well to structured information and logical arguments.",
+      "Prefers meaningful connections over superficial interactions.",
+      "Potential for leadership in specific niche communities or projects."
     ],
-    "confidence": 55
+    "confidence": 30
   },
-  "timestamp": "2025-12-03T18:30:59.348Z",
+  "timestamp": "2025-12-03T18:38:07.961Z",
   "agentName": "Phronesis Digital Research Architect"
 }

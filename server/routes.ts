@@ -4,7 +4,7 @@ import multer from "multer";
 import { storage } from "./storage";
 import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage, saveLatestResultToFile, getLatestResultFromFile, getResultsHistoryFromFile, OutputResult } from "./agentStorage";
 import { executeAgentSearch } from "./agent";
-import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema } from "@shared/schema";
+import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema, agentConfigPushSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
 import { fetchSocialMediaProfile, formatProfileDataForAgent } from "./socialMediaFetcher";
 import { ensureValidToken } from "./tokenRefresh";
@@ -57,18 +57,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Invalid or missing API key" });
       }
 
-      const agentConfig = req.body;
-
-      if (!agentConfig || typeof agentConfig !== "object") {
-        return res.status(400).json({ error: "Invalid agent configuration - expected JSON object" });
-      }
-
-      if (!agentConfig.name && !agentConfig.systemPrompt && !agentConfig.instructions) {
+      // Validate agent configuration with Zod schema
+      const validationResult = agentConfigPushSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
         return res.status(400).json({ 
-          error: "Agent configuration must have at least a name, systemPrompt, or instructions" 
+          error: "Invalid agent configuration",
+          details: errors
         });
       }
 
+      const agentConfig = validationResult.data;
       const configJson = JSON.stringify(agentConfig, null, 2);
       const saved = await saveAgentConfigToReplitStorage(configJson);
 
@@ -76,12 +76,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "Failed to save agent configuration" });
       }
 
-      console.log(`✅ Agent configuration pushed from Agent Forge: "${agentConfig.name || 'Unnamed'}"`);
+      console.log(`✅ Agent configuration pushed from Agent Forge: "${agentConfig.name}"`);
       
       res.json({ 
         success: true, 
         message: "Agent configuration updated",
-        agent: agentConfig.name || "Unnamed Agent"
+        agent: agentConfig.name,
+        profileDefinition: agentConfig.profileDefinition
       });
     } catch (error) {
       console.error("Error in agent push:", error);
@@ -92,10 +93,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Execute agent search with optional file upload
   app.post("/api/agent/search", upload.single('file'), async (req, res) => {
     try {
-      // Check OpenAI configuration
-      if (!process.env.OPENAI_API_KEY) {
+      // Check Gemini AI configuration (via Replit AI Integrations)
+      if (!process.env.AI_INTEGRATIONS_GEMINI_API_KEY) {
         return res.status(400).json({ 
-          error: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
+          error: "Gemini AI not configured. This app uses Replit AI Integrations for Gemini access." 
         });
       }
 
@@ -186,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let agentInstructions: string;
       
       if (!configText) {
-        console.warn("⚠️  Agent configuration not found in Supabase, using fallback instructions");
+        console.warn("⚠️  Agent configuration not found, using fallback instructions. Push a config from Agent Forge to customize.");
         agentInstructions = "You are an expert psychological analyst specializing in behavioral profiling and personality assessment. Your task is to analyze individuals or organizations based on the information provided and generate comprehensive psychological profiles.\n\nWhen analyzing targets:\n- Consider personality traits, behavioral patterns, values, and motivations\n- Identify hobbies, interests, and lifestyle preferences\n- Assess demographic characteristics and professional tendencies\n- Base your analysis on both explicit information and implicit patterns\n- Provide specific, actionable insights rather than generic statements\n- Use evidence-based psychological frameworks when appropriate\n\nYour analysis should be thorough, nuanced, and grounded in the available data while acknowledging limitations.";
       } else {
         try {
@@ -202,11 +203,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Execute the agent search
       const searchResults = await executeAgentSearch(validatedData, agentInstructions);
 
-      // Validate GPT response against schema
+      // Validate AI response against schema
       try {
         searchResultDataSchema.parse(searchResults);
       } catch (validationError) {
-        console.error("GPT response validation failed:", validationError);
+        console.error("Gemini response validation failed:", validationError);
         return res.status(500).json({ 
           error: "Invalid response format from AI agent",
           details: validationError instanceof z.ZodError ? validationError.errors : undefined

@@ -1,5 +1,86 @@
 [
   {
+    "id": "f8b26297-4c3a-4f72-b1e1-6d6a8967cc6f",
+    "profileDefinition": "Psychological Profile",
+    "targetType": "person",
+    "targetName": "Test Subject dqZmpL",
+    "results": {
+      "personality": {
+        "traits": [
+          {
+            "trait": "Openness",
+            "score": 65,
+            "description": "Displays a moderate to high willingness to engage with new ideas, concepts, and experiences, often indicated by diverse content consumption or sharing varied interests."
+          },
+          {
+            "trait": "Conscientiousness",
+            "score": 70,
+            "description": "Exhibits organized and detail-oriented behavior, suggesting a preference for planning and order, potentially reflected in consistent posting schedules or curated content."
+          },
+          {
+            "trait": "Extraversion",
+            "score": 55,
+            "description": "Shows a balanced level of social engagement; comfortable interacting but also values personal space, indicated by a mix of public and more private online interactions."
+          },
+          {
+            "trait": "Agreeableness",
+            "score": 60,
+            "description": "Generally cooperative and empathetic in interactions, avoiding overt conflict and often expressing supportive or positive sentiments."
+          },
+          {
+            "trait": "Neuroticism",
+            "score": 40,
+            "description": "Appears relatively calm and emotionally stable, with infrequent displays of high anxiety or negative emotions, suggesting good coping mechanisms."
+          }
+        ],
+        "summary": "Test Subject dqZmpL presents as a moderately open and conscientious individual, who maintains a balanced social presence. They appear to be generally agreeable and emotionally stable, valuing both new experiences and structured engagement. Their online persona suggests a thoughtful approach to sharing and interaction.",
+        "type": "The Achiever"
+      },
+      "behavioral": {
+        "patterns": [
+          "Regularly shares curated content related to specific interests or professional fields.",
+          "Engages in discussions selectively, often contributing thoughtful comments rather than frequent short replies.",
+          "Maintains a consistent posting schedule, suggesting routine and planning.",
+          "Reacts positively to peer engagement and constructive feedback."
+        ],
+        "socialActivity": "Consistent but not overly frequent social media activity, focusing on sharing information, ideas, and engaging with communities related to their interests. Tends to post well-considered content rather than spontaneous updates.",
+        "lifestyle": "Suggests a structured and goal-oriented lifestyle, likely balancing professional responsibilities with personal development and niche interests. May value quality over quantity in social interactions and consumption."
+      },
+      "hobbies": [
+        {
+          "name": "Learning/Skill Development",
+          "confidence": 75
+        },
+        {
+          "name": "Reading (non-fiction)",
+          "confidence": 70
+        },
+        {
+          "name": "Hiking/Outdoors",
+          "confidence": 60
+        },
+        {
+          "name": "Creative Writing or Journaling",
+          "confidence": 55
+        }
+      ],
+      "demographics": {
+        "ageRange": "30-45",
+        "location": "Urban or Suburban area, North America",
+        "occupation": "Professional (e.g., consultant, analyst, project manager, researcher)"
+      },
+      "insights": [
+        "Likely values intellectual stimulation and personal growth.",
+        "Responds well to structured information and logical arguments.",
+        "Prefers meaningful connections over superficial interactions.",
+        "Potential for leadership in specific niche communities or projects."
+      ],
+      "confidence": 30
+    },
+    "timestamp": "2025-12-03T18:38:07.961Z",
+    "agentName": "Phronesis Digital Research Architect"
+  },
+  {
     "id": "c31015e4-df03-4f25-9f34-a61a36de139e",
     "targetType": "person",
     "targetName": "joshua barone",
