@@ -52,6 +52,7 @@ export async function saveAgentConfigToReplitStorage(
 // Output file storage for chaining to other agent apps
 export interface OutputResult {
   id: string;
+  profileDefinition: string;
   targetType: string;
   targetName: string;
   results: any;

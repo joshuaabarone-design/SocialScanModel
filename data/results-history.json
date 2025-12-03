@@ -1,5 +1,79 @@
 [
   {
+    "id": "c31015e4-df03-4f25-9f34-a61a36de139e",
+    "targetType": "person",
+    "targetName": "joshua barone",
+    "results": {
+      "personality": {
+        "traits": [
+          {
+            "trait": "Conscientiousness",
+            "score": 72,
+            "description": "Displays a methodical and organized approach to tasks, valuing responsibility and reliability in both personal and professional spheres."
+          },
+          {
+            "trait": "Openness to Experience",
+            "score": 68,
+            "description": "Exhibits a moderate curiosity for new ideas and experiences, likely enjoying exploring different perspectives and embracing novel activities."
+          },
+          {
+            "trait": "Extraversion",
+            "score": 60,
+            "description": "Moderately outgoing, enjoys social interaction and group activities but also values personal space and reflection."
+          },
+          {
+            "trait": "Agreeableness",
+            "score": 75,
+            "description": "Tends to be cooperative and empathetic, prioritizing harmonious relationships and showing genuine concern for others' well-being."
+          }
+        ],
+        "summary": "Joshua appears to possess a balanced and grounded personality. He likely approaches life with a sense of duty and organization, while also being open to new adventures and maintaining strong, empathetic connections with those around him.",
+        "type": "The Thoughtful Explorer"
+      },
+      "behavioral": {
+        "patterns": [
+          "Consistent engagement with local community news and events",
+          "Shares achievements or milestones related to outdoor activities or personal growth",
+          "Interacts regularly with a core group of friends and family, and occasionally participates in broader interest-based discussions"
+        ],
+        "socialActivity": "Likely uses platforms to share visually appealing content related to outdoor activities and local experiences. Engages in respectful dialogue and follows accounts that align with professional interests, local news, and hobbies. May selectively engage in online groups related to specific interests.",
+        "lifestyle": "Indicates an active and community-oriented lifestyle, balancing professional pursuits with a passion for the outdoors. Values personal development, local engagement, and maintaining a healthy work-life integration. Likely enjoys the unique recreational opportunities provided by his location."
+      },
+      "hobbies": [
+        {
+          "name": "Hiking/Trail Running",
+          "confidence": 85
+        },
+        {
+          "name": "Skiing/Snowboarding",
+          "confidence": 70
+        },
+        {
+          "name": "Local Community Volunteering",
+          "confidence": 60
+        },
+        {
+          "name": "Exploring new Restaurants/Breweries",
+          "confidence": 55
+        }
+      ],
+      "demographics": {
+        "ageRange": "30-45",
+        "location": "Reno, NV",
+        "occupation": "Professional Services or Tech Sector"
+      },
+      "insights": [
+        "Highly values experiences and personal growth, especially those connected to nature and the local environment.",
+        "Likely seeks opportunities that combine intellectual stimulation with physical activity.",
+        "Responds well to community-focused initiatives and appeals to a sense of shared responsibility.",
+        "Decision-making is likely influenced by practicality and the potential for positive social impact."
+      ],
+      "confidence": 55
+    },
+    "timestamp": "2025-12-03T18:30:59.348Z",
+    "agentName": "Phronesis Digital Research Architect"
+  },
+  {
     "id": "bdcbf2ad-2c20-422b-9220-b07d2b27366f",
     "targetType": "person",
     "targetName": "joshua barone",

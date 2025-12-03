@@ -220,18 +220,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         results: searchResults,
       });
 
-      // Get agent name for output
+      // Get agent name and profile definition from config
       let agentName = "Unknown Agent";
+      let profileDefinition = "Psychological Profile";
       try {
         if (configText) {
           const config = JSON.parse(configText);
           agentName = config.name || "Unknown Agent";
+          profileDefinition = config.profileDefinition || "Psychological Profile";
         }
       } catch {}
 
       // Save to file storage for chaining to other agent apps
       const outputResult: OutputResult = {
         id: storedResult.id,
+        profileDefinition,
         targetType: validatedData.targetType,
         targetName: validatedData.targetName,
         results: searchResults,
