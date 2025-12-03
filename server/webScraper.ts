@@ -5,7 +5,7 @@ interface WebSearchResult {
   url: string;
   snippet: string;
   content?: string;
-  category?: string; // biography, career, personality, news, quotes, social
+  category?: string;
 }
 
 export interface ScrapedData {
@@ -15,30 +15,29 @@ export interface ScrapedData {
   wikipedia?: string;
   quotes?: string[];
   news?: string[];
-  socialProfiles?: string[];
 }
 
 // Categories of information to gather
 const PERSON_SEARCH_CATEGORIES = [
-  { category: 'biography', queries: ['biography background early life', 'who is personal history'] },
-  { category: 'career', queries: ['career professional history achievements', 'work experience accomplishments'] },
-  { category: 'personality', queries: ['personality interviews behavior style', 'character traits temperament'] },
-  { category: 'quotes', queries: ['quotes famous sayings statements', 'interview quotes what said about'] },
-  { category: 'news', queries: ['latest news recent developments', 'news headlines controversy'] },
-  { category: 'opinions', queries: ['views beliefs opinions stance on', 'philosophy worldview values'] },
-  { category: 'leadership', queries: ['leadership style management approach', 'how leads decision making'] },
-  { category: 'relationships', queries: ['relationships family friends network', 'collaborations partnerships'] },
+  { category: 'biography', query: 'biography' },
+  { category: 'career', query: 'career achievements' },
+  { category: 'personality', query: 'personality leadership style' },
+  { category: 'quotes', query: 'quotes famous sayings' },
+  { category: 'news', query: 'news latest' },
+  { category: 'opinions', query: 'views opinions beliefs' },
+  { category: 'controversy', query: 'controversy criticism' },
+  { category: 'relationships', query: 'family relationships' },
 ];
 
 const ENTITY_SEARCH_CATEGORIES = [
-  { category: 'overview', queries: ['company overview about history', 'what is founded when'] },
-  { category: 'culture', queries: ['company culture values mission', 'workplace environment employee reviews'] },
-  { category: 'leadership', queries: ['leadership team executives CEO', 'founders management board'] },
-  { category: 'news', queries: ['latest news headlines developments', 'recent announcements press releases'] },
-  { category: 'reputation', queries: ['reputation reviews ratings', 'customer feedback complaints praise'] },
-  { category: 'strategy', queries: ['business strategy model approach', 'competitive advantage products services'] },
-  { category: 'controversy', queries: ['controversy scandals issues problems', 'criticism lawsuits challenges'] },
-  { category: 'achievements', queries: ['achievements awards recognition', 'milestones accomplishments success'] },
+  { category: 'overview', query: 'company overview about' },
+  { category: 'culture', query: 'culture values mission' },
+  { category: 'leadership', query: 'CEO leadership executives' },
+  { category: 'news', query: 'news latest developments' },
+  { category: 'reputation', query: 'reputation reviews' },
+  { category: 'strategy', query: 'business strategy products' },
+  { category: 'controversy', query: 'controversy scandals' },
+  { category: 'achievements', query: 'achievements awards' },
 ];
 
 export async function searchAndScrapeTarget(
@@ -50,64 +49,57 @@ export async function searchAndScrapeTarget(
   const allResults: WebSearchResult[] = [];
   
   console.log(`🔍 Starting comprehensive web research for: ${targetName}`);
-  console.log(`📊 Searching across ${categories.length} categories...`);
   
-  // Search each category
-  for (const cat of categories) {
-    for (const queryTemplate of cat.queries.slice(0, 1)) { // Use first query per category
-      const query = `${targetName} ${queryTemplate}`;
-      try {
-        const results = await performWebSearch(query);
-        results.forEach(r => r.category = cat.category);
-        allResults.push(...results);
-        // Small delay to be respectful to search engines
-        await delay(300);
-      } catch (error) {
-        console.error(`Search failed for "${cat.category}":`, error);
-      }
-    }
-  }
-
-  // Add context-specific search if provided
-  if (additionalContext) {
-    try {
-      const contextResults = await performWebSearch(`${targetName} ${additionalContext}`);
-      contextResults.forEach(r => r.category = 'context');
-      allResults.push(...contextResults);
-    } catch (error) {
-      console.error('Context search failed:', error);
-    }
-  }
-
-  // Try to get Wikipedia article specifically
+  // Primary source: Wikipedia (most reliable)
   let wikipedia: string | undefined;
   try {
     wikipedia = await fetchWikipediaContent(targetName);
     if (wikipedia) {
-      console.log(`📚 Wikipedia article found for ${targetName}`);
+      console.log(`📚 Wikipedia article found for ${targetName} (${wikipedia.length} chars)`);
     }
   } catch (error) {
     console.error('Wikipedia fetch failed:', error);
   }
 
-  // Deduplicate by URL
+  // Secondary: Search using DuckDuckGo Instant Answer API (JSON)
+  try {
+    const ddgResults = await fetchDuckDuckGoInstantAnswer(targetName);
+    if (ddgResults.length > 0) {
+      console.log(`🦆 DuckDuckGo found ${ddgResults.length} related topics`);
+      allResults.push(...ddgResults);
+    }
+  } catch (error) {
+    console.error('DuckDuckGo API failed:', error);
+  }
+
+  // Tertiary: Try to scrape specific knowledge sources
+  console.log(`📊 Searching additional sources...`);
+  for (const cat of categories.slice(0, 4)) {
+    try {
+      const results = await searchKnowledgeSources(targetName, cat.query, cat.category);
+      allResults.push(...results);
+      await delay(300);
+    } catch (error) {
+      console.error(`Category search failed for "${cat.category}":`, error);
+    }
+  }
+
+  // Deduplicate
   const uniqueResults = deduplicateResults(allResults);
   console.log(`📄 Found ${uniqueResults.length} unique sources`);
   
-  // Fetch content from top results per category (more thorough)
-  const enrichedResults = await enrichResultsWithContent(uniqueResults.slice(0, 12));
+  // Enrich with page content
+  const enrichedResults = await enrichResultsWithContent(uniqueResults.slice(0, 10));
   
-  // Extract quotes from content
+  // Extract quotes and news
   const quotes = extractQuotes(enrichedResults, targetName);
-  
-  // Extract news headlines
   const news = extractNewsHeadlines(enrichedResults);
   
-  // Combine all content for analysis with better organization
+  // Combine content
   const combinedContent = formatCombinedContent(enrichedResults, wikipedia);
 
-  console.log(`✅ Web research complete: ${enrichedResults.length} sources enriched`);
-  if (wikipedia) console.log(`📚 Includes Wikipedia content`);
+  const totalSources = enrichedResults.length + (wikipedia ? 1 : 0);
+  console.log(`✅ Web research complete: ${totalSources} total sources`);
   if (quotes.length > 0) console.log(`💬 Found ${quotes.length} quotes`);
   
   return {
@@ -124,123 +116,263 @@ function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function performWebSearch(query: string): Promise<WebSearchResult[]> {
+async function fetchDuckDuckGoInstantAnswer(query: string): Promise<WebSearchResult[]> {
   try {
-    const encodedQuery = encodeURIComponent(query);
-    const searchUrl = `https://html.duckduckgo.com/html/?q=${encodedQuery}`;
+    // DuckDuckGo Instant Answer API (doesn't require authentication)
+    const url = `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`;
     
-    const response = await fetch(searchUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-      }
-    });
-
-    if (!response.ok) {
-      console.error(`Search request failed: ${response.status}`);
-      return [];
-    }
-
-    const html = await response.text();
-    const dom = new JSDOM(html);
-    const document = dom.window.document;
-    
-    const results: WebSearchResult[] = [];
-    const resultElements = document.querySelectorAll('.result');
-    
-    resultElements.forEach((el) => {
-      const titleEl = el.querySelector('.result__title a');
-      const snippetEl = el.querySelector('.result__snippet');
-      const urlEl = el.querySelector('.result__url');
-      
-      if (titleEl && snippetEl) {
-        const href = titleEl.getAttribute('href') || '';
-        const urlMatch = href.match(/uddg=([^&]+)/);
-        const actualUrl = urlMatch ? decodeURIComponent(urlMatch[1]) : href;
-        
-        results.push({
-          title: titleEl.textContent?.trim() || '',
-          url: actualUrl || urlEl?.textContent?.trim() || '',
-          snippet: snippetEl.textContent?.trim() || ''
-        });
-      }
-    });
-
-    return results.slice(0, 8); // Top 8 results per query
-  } catch (error) {
-    console.error('Web search error:', error);
-    return [];
-  }
-}
-
-async function fetchWikipediaContent(targetName: string): Promise<string | undefined> {
-  try {
-    // Use Wikipedia API to get article summary
-    const encodedName = encodeURIComponent(targetName);
-    const apiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodedName}`;
-    
-    const response = await fetch(apiUrl, {
+    const response = await fetch(url, {
       headers: {
         'User-Agent': 'PsyProfile/1.0 (Psychological Analysis Tool)',
         'Accept': 'application/json'
       }
     });
     
-    if (!response.ok) {
-      // Try with underscores instead of spaces
-      const altName = targetName.replace(/\s+/g, '_');
-      const altResponse = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(altName)}`,
-        { headers: { 'User-Agent': 'PsyProfile/1.0', 'Accept': 'application/json' } }
-      );
-      if (!altResponse.ok) return undefined;
-      const altData = await altResponse.json();
-      return altData.extract;
-    }
+    if (!response.ok) return [];
     
     const data = await response.json();
+    const results: WebSearchResult[] = [];
     
-    // Also try to get more detailed content from the full article
-    let fullContent = data.extract || '';
+    // Abstract text (main description)
+    if (data.Abstract && data.AbstractText) {
+      results.push({
+        title: data.Heading || query,
+        url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+        snippet: data.AbstractText.substring(0, 500),
+        content: data.AbstractText,
+        category: 'overview'
+      });
+    }
     
+    // Related topics
+    if (data.RelatedTopics && Array.isArray(data.RelatedTopics)) {
+      data.RelatedTopics.slice(0, 5).forEach((topic: any) => {
+        if (topic.Text && topic.FirstURL) {
+          results.push({
+            title: topic.Text.substring(0, 100),
+            url: topic.FirstURL,
+            snippet: topic.Text,
+            category: 'related'
+          });
+        }
+      });
+    }
+    
+    // Infobox data
+    if (data.Infobox && data.Infobox.content) {
+      const infoContent = data.Infobox.content
+        .map((item: any) => `${item.label}: ${item.value}`)
+        .join('\n');
+      if (infoContent) {
+        results.push({
+          title: `${query} - Quick Facts`,
+          url: data.AbstractURL || '',
+          snippet: infoContent.substring(0, 500),
+          content: infoContent,
+          category: 'facts'
+        });
+      }
+    }
+    
+    return results;
+  } catch (error) {
+    console.error('DuckDuckGo API error:', error);
+    return [];
+  }
+}
+
+async function searchKnowledgeSources(targetName: string, queryType: string, category: string): Promise<WebSearchResult[]> {
+  const results: WebSearchResult[] = [];
+  
+  // Try Wikidata for structured data
+  try {
+    const wikidataResults = await fetchWikidataInfo(targetName);
+    if (wikidataResults) {
+      results.push({
+        title: `${targetName} - Wikidata Facts`,
+        url: `https://www.wikidata.org/wiki/Special:Search?search=${encodeURIComponent(targetName)}`,
+        snippet: wikidataResults.substring(0, 500),
+        content: wikidataResults,
+        category: 'facts'
+      });
+    }
+  } catch (error) {
+    // Ignore Wikidata errors
+  }
+  
+  // Try news sources
+  if (category === 'news') {
     try {
-      const fullUrl = `https://en.wikipedia.org/api/rest_v1/page/html/${encodedName}`;
-      const fullResponse = await fetch(fullUrl, {
+      const newsResults = await fetchGoogleNewsRSS(targetName);
+      results.push(...newsResults);
+    } catch (error) {
+      // Ignore news errors
+    }
+  }
+  
+  return results;
+}
+
+async function fetchWikidataInfo(targetName: string): Promise<string | undefined> {
+  try {
+    // Search for entity
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(targetName)}&language=en&format=json&origin=*`;
+    const searchResponse = await fetch(searchUrl);
+    if (!searchResponse.ok) return undefined;
+    
+    const searchData = await searchResponse.json();
+    if (!searchData.search || searchData.search.length === 0) return undefined;
+    
+    const entityId = searchData.search[0].id;
+    
+    // Get entity details
+    const entityUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${entityId}&languages=en&format=json&origin=*`;
+    const entityResponse = await fetch(entityUrl);
+    if (!entityResponse.ok) return undefined;
+    
+    const entityData = await entityResponse.json();
+    const entity = entityData.entities?.[entityId];
+    if (!entity) return undefined;
+    
+    const facts: string[] = [];
+    
+    // Get description
+    if (entity.descriptions?.en?.value) {
+      facts.push(`Description: ${entity.descriptions.en.value}`);
+    }
+    
+    // Get aliases
+    if (entity.aliases?.en) {
+      const aliases = entity.aliases.en.map((a: any) => a.value).join(', ');
+      if (aliases) facts.push(`Also known as: ${aliases}`);
+    }
+    
+    return facts.length > 0 ? facts.join('\n') : undefined;
+  } catch (error) {
+    return undefined;
+  }
+}
+
+async function fetchGoogleNewsRSS(targetName: string): Promise<WebSearchResult[]> {
+  try {
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(targetName)}&hl=en-US&gl=US&ceid=US:en`;
+    
+    const response = await fetch(rssUrl, {
+      headers: { 'User-Agent': 'PsyProfile/1.0' }
+    });
+    
+    if (!response.ok) return [];
+    
+    const xml = await response.text();
+    const dom = new JSDOM(xml, { contentType: 'text/xml' });
+    const items = dom.window.document.querySelectorAll('item');
+    
+    const results: WebSearchResult[] = [];
+    items.forEach((item, i) => {
+      if (i < 5) {
+        const title = item.querySelector('title')?.textContent || '';
+        const link = item.querySelector('link')?.textContent || '';
+        const description = item.querySelector('description')?.textContent || '';
+        
+        if (title && link) {
+          results.push({
+            title,
+            url: link,
+            snippet: description.replace(/<[^>]*>/g, '').substring(0, 300),
+            category: 'news'
+          });
+        }
+      }
+    });
+    
+    return results;
+  } catch (error) {
+    return [];
+  }
+}
+
+async function fetchWikipediaContent(targetName: string): Promise<string | undefined> {
+  try {
+    // Search for the Wikipedia page
+    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(targetName)}&format=json&origin=*`;
+    
+    const searchResponse = await fetch(searchUrl, {
+      headers: { 'User-Agent': 'PsyProfile/1.0 (Psychological Analysis Tool)' }
+    });
+    
+    if (!searchResponse.ok) return undefined;
+    
+    const searchData = await searchResponse.json();
+    const searchResults = searchData.query?.search || [];
+    
+    if (searchResults.length === 0) return undefined;
+    
+    const pageTitle = searchResults[0].title;
+    
+    // Get the summary
+    const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(pageTitle)}`;
+    const summaryResponse = await fetch(summaryUrl, {
+      headers: { 'User-Agent': 'PsyProfile/1.0' }
+    });
+    
+    if (!summaryResponse.ok) return undefined;
+    
+    const summaryData = await summaryResponse.json();
+    let fullContent = summaryData.extract || '';
+    
+    // Get more detailed content from parsed wikitext
+    try {
+      const parseUrl = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=text&format=json&origin=*`;
+      const parseResponse = await fetch(parseUrl, {
         headers: { 'User-Agent': 'PsyProfile/1.0' }
       });
       
-      if (fullResponse.ok) {
-        const fullHtml = await fullResponse.text();
-        const dom = new JSDOM(fullHtml);
-        const doc = dom.window.document;
+      if (parseResponse.ok) {
+        const parseData = await parseResponse.json();
+        const htmlContent = parseData.parse?.text?.['*'] || '';
         
-        // Extract section content
-        const sections = doc.querySelectorAll('section');
-        const sectionTexts: string[] = [];
-        
-        sections.forEach((section, i) => {
-          if (i < 8) { // First 8 sections
-            const heading = section.querySelector('h2, h3');
-            const paragraphs = section.querySelectorAll('p');
-            
-            if (heading && paragraphs.length > 0) {
-              let sectionText = `\n### ${heading.textContent?.trim()}\n`;
-              paragraphs.forEach(p => {
-                const text = p.textContent?.trim();
-                if (text && text.length > 50) {
-                  sectionText += text + '\n';
+        if (htmlContent) {
+          const dom = new JSDOM(htmlContent);
+          const doc = dom.window.document;
+          
+          // Remove unwanted elements
+          doc.querySelectorAll('table, .infobox, .navbox, .mw-editsection, sup, .reference, .reflist, style, script, .thumb, .mw-empty-elt').forEach(el => el.remove());
+          
+          // Extract sections
+          const sections: string[] = [];
+          const headings = doc.querySelectorAll('h2, h3');
+          
+          headings.forEach((heading, index) => {
+            if (index < 12) {
+              const headingText = heading.textContent?.replace(/\[edit\]/g, '').trim();
+              const skipSections = ['See also', 'References', 'External links', 'Notes', 'Further reading', 'Bibliography', 'Sources', 'Citations'];
+              
+              if (headingText && !skipSections.includes(headingText)) {
+                let content = `\n### ${headingText}\n`;
+                
+                let sibling = heading.nextElementSibling;
+                let contentLength = 0;
+                while (sibling && !['H2', 'H3'].includes(sibling.tagName) && contentLength < 2000) {
+                  if (sibling.tagName === 'P') {
+                    const text = sibling.textContent?.trim();
+                    if (text && text.length > 50) {
+                      content += text + '\n\n';
+                      contentLength += text.length;
+                    }
+                  }
+                  sibling = sibling.nextElementSibling;
                 }
-              });
-              if (sectionText.length > 100) {
-                sectionTexts.push(sectionText);
+                
+                if (content.length > 80) {
+                  sections.push(content);
+                }
               }
             }
+          });
+          
+          if (sections.length > 0) {
+            fullContent = summaryData.extract + '\n\n' + sections.join('\n');
           }
-        });
-        
-        if (sectionTexts.length > 0) {
-          fullContent = data.extract + '\n' + sectionTexts.join('\n');
         }
       }
     } catch (e) {
@@ -248,11 +380,11 @@ async function fetchWikipediaContent(targetName: string): Promise<string | undef
     }
     
     // Limit length
-    if (fullContent.length > 8000) {
-      fullContent = fullContent.substring(0, 8000) + '...';
+    if (fullContent.length > 12000) {
+      fullContent = fullContent.substring(0, 12000) + '...';
     }
     
-    return fullContent;
+    return fullContent.length > 100 ? fullContent : undefined;
   } catch (error) {
     console.error('Wikipedia fetch error:', error);
     return undefined;
@@ -262,7 +394,6 @@ async function fetchWikipediaContent(targetName: string): Promise<string | undef
 function deduplicateResults(results: WebSearchResult[]): WebSearchResult[] {
   const seen = new Set<string>();
   return results.filter(r => {
-    // Normalize URL for comparison
     const key = r.url.toLowerCase().replace(/\/$/, '').replace(/^https?:\/\/(www\.)?/, '');
     if (seen.has(key)) return false;
     seen.add(key);
@@ -273,36 +404,36 @@ function deduplicateResults(results: WebSearchResult[]): WebSearchResult[] {
 async function enrichResultsWithContent(results: WebSearchResult[]): Promise<WebSearchResult[]> {
   const enriched: WebSearchResult[] = [];
   
-  // Process in parallel batches of 3 for speed
-  const batchSize = 3;
-  for (let i = 0; i < results.length; i += batchSize) {
-    const batch = results.slice(i, i + batchSize);
-    const batchResults = await Promise.all(
-      batch.map(async (result) => {
-        try {
-          if (!result.url.startsWith('http')) {
-            return result;
-          }
+  for (const result of results) {
+    // If already has content, use it
+    if (result.content && result.content.length > 200) {
+      enriched.push(result);
+      continue;
+    }
+    
+    // Try to fetch page content
+    try {
+      if (!result.url.startsWith('http')) {
+        enriched.push(result);
+        continue;
+      }
 
-          // Skip social media and video sites
-          const skipDomains = ['facebook.com', 'twitter.com', 'x.com', 'instagram.com', 
-                              'linkedin.com', 'youtube.com', 'tiktok.com', 'pinterest.com',
-                              'reddit.com', 'quora.com'];
-          if (skipDomains.some(d => result.url.includes(d))) {
-            return result;
-          }
+      const skipDomains = ['facebook.com', 'twitter.com', 'x.com', 'instagram.com', 
+                          'linkedin.com', 'youtube.com', 'tiktok.com', 'pinterest.com',
+                          'reddit.com'];
+      if (skipDomains.some(d => result.url.includes(d))) {
+        enriched.push(result);
+        continue;
+      }
 
-          const content = await fetchPageContent(result.url);
-          return {
-            ...result,
-            content: content || result.snippet
-          };
-        } catch (error) {
-          return result;
-        }
-      })
-    );
-    enriched.push(...batchResults);
+      const content = await fetchPageContent(result.url);
+      enriched.push({
+        ...result,
+        content: content || result.snippet
+      });
+    } catch (error) {
+      enriched.push(result);
+    }
   }
   
   return enriched;
@@ -311,7 +442,7 @@ async function enrichResultsWithContent(results: WebSearchResult[]): Promise<Web
 async function fetchPageContent(url: string): Promise<string | null> {
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000); // 8 second timeout
+    const timeout = setTimeout(() => controller.abort(), 8000);
     
     const response = await fetch(url, {
       signal: controller.signal,
@@ -332,67 +463,50 @@ async function fetchPageContent(url: string): Promise<string | null> {
     const dom = new JSDOM(html);
     const document = dom.window.document;
     
-    // Remove noise elements
+    // Remove noise
     const removeSelectors = [
-      'script', 'style', 'nav', 'footer', 'header', 'aside',
+      'script', 'style', 'nav', 'footer', 'header', 'aside', 'noscript',
       '.ad', '.advertisement', '.sidebar', '.menu', '.navigation',
-      '.cookie', '.popup', '.modal', '.banner', '.social-share',
-      '[role="navigation"]', '[role="banner"]', '[role="complementary"]',
-      '.comments', '#comments', '.related-posts', '.recommendations'
+      '.cookie', '.popup', '.modal', '.banner', 'form', 'iframe'
     ];
     removeSelectors.forEach(sel => {
       document.querySelectorAll(sel).forEach(el => el.remove());
     });
     
-    // Try multiple content selectors
+    // Find main content
     const contentSelectors = [
       'article', 'main', '.article-content', '.post-content', 
-      '.entry-content', '.content', '#content', '#main-content',
-      '.story-body', '.article-body', '[itemprop="articleBody"]'
+      '.entry-content', '.content', '#content', '.article'
     ];
     
     let mainContent: Element | null = null;
     for (const selector of contentSelectors) {
       mainContent = document.querySelector(selector);
-      if (mainContent && mainContent.textContent && mainContent.textContent.length > 200) {
+      if (mainContent && mainContent.textContent && mainContent.textContent.length > 300) {
         break;
       }
     }
     
-    if (!mainContent) {
-      mainContent = document.body;
-    }
+    if (!mainContent) mainContent = document.body;
     
-    // Extract text with paragraph structure preserved
+    // Extract text
     const paragraphs = mainContent.querySelectorAll('p, h1, h2, h3, h4, li');
     const textParts: string[] = [];
     
     paragraphs.forEach(el => {
       const text = el.textContent?.trim();
-      if (text && text.length > 30) {
-        // Add heading markers
-        if (el.tagName.match(/^H[1-4]$/)) {
-          textParts.push(`\n## ${text}\n`);
-        } else {
-          textParts.push(text);
-        }
+      if (text && text.length > 40) {
+        textParts.push(text);
       }
     });
     
-    let text = textParts.join('\n\n');
+    let text = textParts.join('\n\n').replace(/\s+/g, ' ').replace(/\n\s*\n\s*\n/g, '\n\n').trim();
     
-    // Clean up
-    text = text
-      .replace(/\s+/g, ' ')
-      .replace(/\n\s*\n\s*\n/g, '\n\n')
-      .trim();
-    
-    // Increase content limit for more detail
     if (text.length > 5000) {
       text = text.substring(0, 5000) + '...';
     }
     
-    return text.length > 150 ? text : null;
+    return text.length > 200 ? text : null;
   } catch (error) {
     return null;
   }
@@ -400,10 +514,10 @@ async function fetchPageContent(url: string): Promise<string | null> {
 
 function extractQuotes(results: WebSearchResult[], targetName: string): string[] {
   const quotes: string[] = [];
+  const firstName = targetName.split(' ')[0];
   const quotePatterns = [
-    /[""]([^""]{20,200})[""]/g,  // Quoted text
-    new RegExp(`${targetName.split(' ')[0]}\\s+said[,:]?\\s*[""]?([^.!?]{20,200})[.!?][""]?`, 'gi'),
-    new RegExp(`[""]([^""]{20,200})[""]\\s*[-–—]\\s*${targetName}`, 'gi'),
+    /[""]([^""]{30,250})[""]/g,
+    new RegExp(`${firstName}\\s+said[,:]?\\s*[""]?([^.!?]{30,200})[.!?][""]?`, 'gi'),
   ];
   
   const seenQuotes = new Set<string>();
@@ -414,7 +528,7 @@ function extractQuotes(results: WebSearchResult[], targetName: string): string[]
       let match;
       while ((match = pattern.exec(content)) !== null) {
         const quote = match[1]?.trim();
-        if (quote && !seenQuotes.has(quote.toLowerCase()) && quote.length > 20) {
+        if (quote && !seenQuotes.has(quote.toLowerCase()) && quote.length > 30 && quote.length < 300) {
           seenQuotes.add(quote.toLowerCase());
           quotes.push(quote);
         }
@@ -422,28 +536,23 @@ function extractQuotes(results: WebSearchResult[], targetName: string): string[]
     });
   });
   
-  return quotes.slice(0, 10); // Top 10 quotes
+  return quotes.slice(0, 8);
 }
 
 function extractNewsHeadlines(results: WebSearchResult[]): string[] {
-  const newsResults = results.filter(r => 
-    r.category === 'news' || 
-    r.url.includes('news') ||
-    r.url.includes('article')
-  );
-  
+  const newsResults = results.filter(r => r.category === 'news');
   return newsResults.slice(0, 5).map(r => r.title);
 }
 
 function formatCombinedContent(results: WebSearchResult[], wikipedia?: string): string {
   const sections: string[] = [];
   
-  // Add Wikipedia first as authoritative source
+  // Wikipedia first
   if (wikipedia) {
     sections.push('=== WIKIPEDIA BIOGRAPHY ===\n' + wikipedia);
   }
   
-  // Group results by category
+  // Group by category
   const byCategory: Record<string, WebSearchResult[]> = {};
   results.forEach(r => {
     const cat = r.category || 'general';
@@ -451,23 +560,23 @@ function formatCombinedContent(results: WebSearchResult[], wikipedia?: string): 
     byCategory[cat].push(r);
   });
   
-  // Format each category
   const categoryLabels: Record<string, string> = {
-    biography: 'BACKGROUND & BIOGRAPHY',
-    career: 'CAREER & PROFESSIONAL HISTORY',
+    overview: 'OVERVIEW & BACKGROUND',
+    biography: 'BIOGRAPHY',
+    career: 'CAREER & ACHIEVEMENTS',
     personality: 'PERSONALITY & BEHAVIOR',
     quotes: 'QUOTES & STATEMENTS',
-    news: 'RECENT NEWS & DEVELOPMENTS',
+    news: 'RECENT NEWS',
     opinions: 'VIEWS & OPINIONS',
     leadership: 'LEADERSHIP STYLE',
     relationships: 'RELATIONSHIPS & NETWORK',
-    overview: 'COMPANY OVERVIEW',
     culture: 'CULTURE & VALUES',
-    reputation: 'REPUTATION & REVIEWS',
+    reputation: 'REPUTATION',
     strategy: 'BUSINESS STRATEGY',
-    controversy: 'CONTROVERSIES & CHALLENGES',
-    achievements: 'ACHIEVEMENTS & RECOGNITION',
-    context: 'CONTEXT-SPECIFIC INFORMATION',
+    controversy: 'CONTROVERSIES',
+    achievements: 'ACHIEVEMENTS',
+    facts: 'KEY FACTS',
+    related: 'RELATED INFORMATION',
     general: 'ADDITIONAL INFORMATION'
   };
   
@@ -477,7 +586,7 @@ function formatCombinedContent(results: WebSearchResult[], wikipedia?: string): 
     
     catResults.forEach((r, i) => {
       section += `\n--- Source ${i + 1}: ${r.title} ---\n`;
-      section += `URL: ${r.url}\n`;
+      if (r.url) section += `URL: ${r.url}\n`;
       section += `${r.content || r.snippet}\n`;
     });
     
@@ -493,12 +602,11 @@ export function formatWebSourcesForAgent(scrapedData: ScrapedData): string {
   }
   
   let output = '\n\n========== WEB RESEARCH DATA ==========\n';
-  output += `Comprehensive web research completed with ${scrapedData.sources.length} sources.\n`;
+  const totalSources = scrapedData.sources.length + (scrapedData.wikipedia ? 1 : 0);
+  output += `Research completed with ${totalSources} sources.\n`;
   
-  // Add the combined content (already organized by category)
   output += scrapedData.combinedContent;
   
-  // Add extracted quotes if any
   if (scrapedData.quotes && scrapedData.quotes.length > 0) {
     output += '\n\n=== NOTABLE QUOTES ===\n';
     scrapedData.quotes.forEach((quote, i) => {
@@ -506,7 +614,6 @@ export function formatWebSourcesForAgent(scrapedData: ScrapedData): string {
     });
   }
   
-  // Add news headlines if any
   if (scrapedData.news && scrapedData.news.length > 0) {
     output += '\n\n=== RECENT HEADLINES ===\n';
     scrapedData.news.forEach((headline, i) => {
