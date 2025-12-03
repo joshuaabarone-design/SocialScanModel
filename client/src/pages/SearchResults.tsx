@@ -4,12 +4,20 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, Download, Share2, Brain, TrendingUp, Users, Sparkles, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ArrowLeft, Download, Share2, Brain, TrendingUp, Users, Sparkles, Loader2, CheckCircle2, AlertCircle, Clock, FileJson, FileText, ChevronDown } from "lucide-react";
 import type { SearchResult, SearchResultData } from "@shared/schema";
 
 export default function SearchResults() {
   const [, params] = useRoute("/results/:id");
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const resultId = params?.id;
 
   const { data: result, isLoading, error } = useQuery<SearchResult>({
@@ -46,20 +54,129 @@ export default function SearchResults() {
 
   const data = result.results as SearchResultData;
 
-  const handleDownload = () => {
+  const handleDownloadJSON = () => {
     const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `analysis-${result.targetName}-${Date.now()}.json`;
+    a.download = `analysis-${result.targetName.replace(/\s+/g, '-')}-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    toast({ title: "Downloaded", description: "JSON report saved to your device" });
+  };
+
+  const handleDownloadText = () => {
+    const report = generateTextReport(result, data);
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analysis-${result.targetName.replace(/\s+/g, '-')}-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "Downloaded", description: "Text report saved to your device" });
   };
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
-    console.log("Link copied to clipboard");
+    toast({ title: "Link copied", description: "Share link copied to clipboard" });
   };
+
+  const generateTextReport = (result: SearchResult, data: SearchResultData): string => {
+    const lines = [
+      "═══════════════════════════════════════════════════════════════",
+      "                    PSYCHOLOGICAL PROFILE REPORT",
+      "═══════════════════════════════════════════════════════════════",
+      "",
+      `Target: ${result.targetName}`,
+      `Type: ${result.targetType}`,
+      `Analysis Date: ${new Date(result.createdAt).toLocaleString()}`,
+      `Confidence Score: ${data.confidence}%`,
+      "",
+      "───────────────────────────────────────────────────────────────",
+      "PERSONALITY PROFILE",
+      "───────────────────────────────────────────────────────────────",
+      "",
+    ];
+
+    if (data.personality.type) {
+      lines.push(`Personality Type: ${data.personality.type}`);
+      lines.push("");
+    }
+
+    lines.push("Summary:");
+    lines.push(data.personality.summary);
+    lines.push("");
+    lines.push("Traits:");
+    data.personality.traits.forEach(trait => {
+      lines.push(`  • ${trait.trait} (${trait.score}%): ${trait.description}`);
+    });
+
+    lines.push("");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("BEHAVIORAL PATTERNS");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("");
+    lines.push("Social Activity:");
+    lines.push(data.behavioral.socialActivity);
+    lines.push("");
+    lines.push("Lifestyle:");
+    lines.push(data.behavioral.lifestyle);
+    lines.push("");
+    lines.push("Key Patterns:");
+    data.behavioral.patterns.forEach(pattern => {
+      lines.push(`  • ${pattern}`);
+    });
+
+    lines.push("");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("HOBBIES & INTERESTS");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("");
+    data.hobbies.forEach(hobby => {
+      lines.push(`  • ${hobby.name} (${hobby.confidence}% confidence)`);
+    });
+
+    if (data.demographics) {
+      lines.push("");
+      lines.push("───────────────────────────────────────────────────────────────");
+      lines.push("DEMOGRAPHICS");
+      lines.push("───────────────────────────────────────────────────────────────");
+      lines.push("");
+      if (data.demographics.ageRange) lines.push(`Age Range: ${data.demographics.ageRange}`);
+      if (data.demographics.location) lines.push(`Location: ${data.demographics.location}`);
+      if (data.demographics.occupation) lines.push(`Occupation: ${data.demographics.occupation}`);
+    }
+
+    lines.push("");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("KEY INSIGHTS");
+    lines.push("───────────────────────────────────────────────────────────────");
+    lines.push("");
+    data.insights.forEach((insight, i) => {
+      lines.push(`${i + 1}. ${insight}`);
+    });
+
+    lines.push("");
+    lines.push("═══════════════════════════════════════════════════════════════");
+    lines.push("                         END OF REPORT");
+    lines.push("═══════════════════════════════════════════════════════════════");
+
+    return lines.join("\n");
+  };
+
+  const getBRSStatus = () => {
+    if (!result.brsStatus) return null;
+    if (result.brsStatus === 'success') {
+      return { icon: CheckCircle2, label: 'Sent to BRS', color: 'text-green-500' };
+    }
+    if (result.brsStatus === 'error') {
+      return { icon: AlertCircle, label: 'BRS Error', color: 'text-destructive' };
+    }
+    return { icon: Clock, label: 'Pending', color: 'text-yellow-500' };
+  };
+
+  const brsStatus = getBRSStatus();
 
   return (
     <div className="min-h-screen bg-background">
@@ -92,14 +209,25 @@ export default function SearchResults() {
                 <Share2 className="h-4 w-4 mr-2" />
                 Share
               </Button>
-              <Button 
-                size="sm"
-                onClick={handleDownload}
-                data-testid="button-download"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Export
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" data-testid="button-export">
+                    <Download className="h-4 w-4 mr-2" />
+                    Export
+                    <ChevronDown className="h-3 w-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleDownloadJSON} data-testid="button-export-json">
+                    <FileJson className="h-4 w-4 mr-2" />
+                    Download JSON
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleDownloadText} data-testid="button-export-text">
+                    <FileText className="h-4 w-4 mr-2" />
+                    Download Text Report
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <ThemeToggle />
             </div>
           </div>
@@ -115,7 +243,21 @@ export default function SearchResults() {
                 {result.targetType} Analysis
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-6">
+              {brsStatus && (
+                <div className="text-right" data-testid="brs-status">
+                  <div className="text-sm text-muted-foreground">BRS Status</div>
+                  <div className={`flex items-center justify-end gap-1 font-medium ${brsStatus.color}`}>
+                    <brsStatus.icon className="h-4 w-4" />
+                    <span>{brsStatus.label}</span>
+                  </div>
+                  {result.brsError && (
+                    <div className="text-xs text-destructive mt-1 max-w-[200px] truncate" title={result.brsError}>
+                      {result.brsError}
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="text-right">
                 <div className="text-sm text-muted-foreground">Confidence Score</div>
                 <div className="text-3xl font-bold text-primary" data-testid="text-confidence">

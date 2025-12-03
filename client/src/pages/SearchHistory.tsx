@@ -3,8 +3,8 @@ import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, Brain, Calendar, TrendingUp, Loader2, Plus } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
+import { Brain, Calendar, TrendingUp, Loader2, Plus } from "lucide-react";
 import type { SearchResult } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 
@@ -17,35 +17,7 @@ export default function SearchHistory() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50">
-        <div className="container max-w-7xl mx-auto px-4">
-          <div className="flex h-16 items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Button 
-                variant="ghost" 
-                size="icon"
-                onClick={() => setLocation("/search")}
-                data-testid="button-back"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                  <Brain className="h-5 w-5 text-primary-foreground" />
-                </div>
-                <span className="font-bold text-xl hidden sm:inline">History</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button size="sm" onClick={() => setLocation("/search")} data-testid="button-new-search">
-                <Plus className="h-4 w-4 mr-2" />
-                New Analysis
-              </Button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
+      <AppHeader title="History" showBack showNav={false} />
 
       <main className="container max-w-4xl mx-auto px-4 py-8">
         <div className="space-y-6">

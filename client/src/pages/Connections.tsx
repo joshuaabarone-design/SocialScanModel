@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { AppHeader } from "@/components/AppHeader";
 import { Loader2, Trash2, Facebook, Linkedin, Plus } from "lucide-react";
 import {
   Select,
@@ -137,15 +138,18 @@ export default function Connections() {
   };
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2" data-testid="heading-connections">
-          Social Media Connections
-        </h1>
-        <p className="text-muted-foreground">
-          Connect your social media accounts to allow the agent to analyze your profile data
-        </p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <AppHeader title="Connections" showBack showNav={false} />
+
+      <main className="container mx-auto py-8 px-4 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2" data-testid="heading-connections">
+            Social Media Connections
+          </h1>
+          <p className="text-muted-foreground">
+            Connect your social media accounts to allow the agent to analyze your profile data
+          </p>
+        </div>
 
       <Card className="p-6 mb-6">
         <h2 className="text-xl font-semibold mb-4">Connect via OAuth (Recommended)</h2>
@@ -322,6 +326,7 @@ export default function Connections() {
           </p>
         )}
       </Card>
+      </main>
     </div>
   );
 }

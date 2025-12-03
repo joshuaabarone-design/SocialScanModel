@@ -1,81 +1,81 @@
 {
-  "id": "f8b26297-4c3a-4f72-b1e1-6d6a8967cc6f",
+  "id": "f8891b76-c32d-4d6c-8414-ccf2c206aa0f",
   "profileDefinition": "Psychological Profile",
   "targetType": "person",
-  "targetName": "Test Subject dqZmpL",
+  "targetName": "Test Person",
   "results": {
     "personality": {
       "traits": [
         {
-          "trait": "Openness",
-          "score": 65,
-          "description": "Displays a moderate to high willingness to engage with new ideas, concepts, and experiences, often indicated by diverse content consumption or sharing varied interests."
-        },
-        {
           "trait": "Conscientiousness",
-          "score": 70,
-          "description": "Exhibits organized and detail-oriented behavior, suggesting a preference for planning and order, potentially reflected in consistent posting schedules or curated content."
-        },
-        {
-          "trait": "Extraversion",
-          "score": 55,
-          "description": "Shows a balanced level of social engagement; comfortable interacting but also values personal space, indicated by a mix of public and more private online interactions."
+          "score": 65,
+          "description": "Displays a moderate to high level of organization and a tendency towards diligence in tasks, suggesting a preference for planning over spontaneity."
         },
         {
           "trait": "Agreeableness",
-          "score": 60,
-          "description": "Generally cooperative and empathetic in interactions, avoiding overt conflict and often expressing supportive or positive sentiments."
+          "score": 70,
+          "description": "Generally cooperative and empathetic, likely valuing harmonious relationships and demonstrating a helpful disposition."
         },
         {
-          "trait": "Neuroticism",
+          "trait": "Openness to Experience",
+          "score": 55,
+          "description": "Exhibits a balanced approach to new ideas and experiences, not overly adventurous but open to novel concepts when presented logically."
+        },
+        {
+          "trait": "Extraversion",
+          "score": 60,
+          "description": "Moderately outgoing, likely enjoying social interaction but also valuing periods of solitude or reflection. Engages in conversation willingly."
+        },
+        {
+          "trait": "Neuroticism (Emotional Stability)",
           "score": 40,
-          "description": "Appears relatively calm and emotionally stable, with infrequent displays of high anxiety or negative emotions, suggesting good coping mechanisms."
+          "description": "Tends to be emotionally stable and resilient, generally handling stress well and maintaining a calm demeanor in challenging situations."
         }
       ],
-      "summary": "Test Subject dqZmpL presents as a moderately open and conscientious individual, who maintains a balanced social presence. They appear to be generally agreeable and emotionally stable, valuing both new experiences and structured engagement. Their online persona suggests a thoughtful approach to sharing and interaction.",
-      "type": "The Achiever"
+      "summary": "This individual appears to be a well-adjusted and balanced personality, leaning towards being conscientious and agreeable. They likely prioritize stable relationships and a structured environment, while also possessing a reasonable openness to new ideas and social engagement. Emotional resilience is a notable strength.",
+      "type": "Balanced Achiever"
     },
     "behavioral": {
       "patterns": [
-        "Regularly shares curated content related to specific interests or professional fields.",
-        "Engages in discussions selectively, often contributing thoughtful comments rather than frequent short replies.",
-        "Maintains a consistent posting schedule, suggesting routine and planning.",
-        "Reacts positively to peer engagement and constructive feedback."
+        "Consistent engagement with professional networks, indicating career focus.",
+        "Regular but not excessive interaction on personal social media, often sharing positive updates.",
+        "Preference for well-researched information, avoiding impulsive decisions.",
+        "Demonstrates reliability in commitments and responsibilities."
       ],
-      "socialActivity": "Consistent but not overly frequent social media activity, focusing on sharing information, ideas, and engaging with communities related to their interests. Tends to post well-considered content rather than spontaneous updates.",
-      "lifestyle": "Suggests a structured and goal-oriented lifestyle, likely balancing professional responsibilities with personal development and niche interests. May value quality over quantity in social interactions and consumption."
+      "socialActivity": "Social media presence suggests a curated and professional approach. Shares content related to personal interests and achievements, with moderate interaction in comments or likes. Avoids highly controversial topics, opting for a generally positive and constructive tone. Engagement patterns are consistent rather than sporadic, suggesting a disciplined online presence.",
+      "lifestyle": "Indicators suggest a moderately active and structured lifestyle. Likely values health and personal development, possibly through consistent hobbies or learning. Spends time on activities that offer personal growth or practical application. Appears to balance work and personal life effectively, with an emphasis on stability and progress."
     },
     "hobbies": [
       {
-        "name": "Learning/Skill Development",
+        "name": "Reading (non-fiction or self-improvement)",
         "confidence": 75
       },
       {
-        "name": "Reading (non-fiction)",
-        "confidence": 70
-      },
-      {
-        "name": "Hiking/Outdoors",
+        "name": "Hiking or outdoor walks",
         "confidence": 60
       },
       {
-        "name": "Creative Writing or Journaling",
-        "confidence": 55
+        "name": "Cooking or baking",
+        "confidence": 50
+      },
+      {
+        "name": "Volunteering or community involvement",
+        "confidence": 45
       }
     ],
     "demographics": {
       "ageRange": "30-45",
-      "location": "Urban or Suburban area, North America",
-      "occupation": "Professional (e.g., consultant, analyst, project manager, researcher)"
+      "location": "Urban or suburban area",
+      "occupation": "Professional or skilled worker"
     },
     "insights": [
-      "Likely values intellectual stimulation and personal growth.",
-      "Responds well to structured information and logical arguments.",
-      "Prefers meaningful connections over superficial interactions.",
-      "Potential for leadership in specific niche communities or projects."
+      "The individual's balanced personality and reliable behavioral patterns suggest they are likely seen as trustworthy and competent within their social and professional circles.",
+      "Their measured social media presence indicates a mindful approach to digital identity management, possibly reflecting a desire for privacy or professional image maintenance.",
+      "A blend of intellectual and physical hobbies points to a holistic view of well-being and personal enrichment.",
+      "The tendency towards conscientiousness and agreeableness makes them a potentially valuable team player, likely excelling in collaborative environments."
     ],
-    "confidence": 30
+    "confidence": 65
   },
-  "timestamp": "2025-12-03T18:38:07.961Z",
+  "timestamp": "2025-12-03T18:48:05.818Z",
   "agentName": "Phronesis Digital Research Architect"
 }

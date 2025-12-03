@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Search, Loader2, Brain, Upload, FileText, Facebook, Linkedin, History, Link2 } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
+import { Search, Loader2, Brain, Upload, FileText, Facebook, Linkedin, Info, Sparkles } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -22,6 +22,15 @@ export default function AgentSearch() {
   const [additionalInfo, setAdditionalInfo] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedConnection, setSelectedConnection] = useState<string>("");
+  const [analysisStep, setAnalysisStep] = useState(0);
+
+  const analysisSteps = [
+    "Preparing analysis request...",
+    "Processing input data...",
+    "Generating psychological profile...",
+    "Analyzing behavioral patterns...",
+    "Compiling insights...",
+  ];
 
   const { data: connections } = useQuery<SocialConnection[]>({
     queryKey: ["/api/social-connections"],
@@ -29,6 +38,8 @@ export default function AgentSearch() {
 
   const searchMutation = useMutation({
     mutationFn: async (data: { targetType: string; targetName: string; additionalInfo?: string; file?: File; socialConnectionId?: string }) => {
+      setAnalysisStep(0);
+      
       const formData = new FormData();
       formData.append('targetType', data.targetType);
       formData.append('targetName', data.targetName);
@@ -42,17 +53,38 @@ export default function AgentSearch() {
         formData.append('socialConnectionId', data.socialConnectionId);
       }
 
-      const res = await fetch('/api/agent/search', {
-        method: 'POST',
-        body: formData,
-      });
+      // Simulate progress steps during the API call
+      let stepInterval: ReturnType<typeof setInterval> | null = null;
+      
+      const cleanup = () => {
+        if (stepInterval) {
+          clearInterval(stepInterval);
+          stepInterval = null;
+        }
+      };
 
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || 'Failed to execute search');
+      stepInterval = setInterval(() => {
+        setAnalysisStep(prev => Math.min(prev + 1, analysisSteps.length - 1));
+      }, 2000);
+
+      try {
+        const res = await fetch('/api/agent/search', {
+          method: 'POST',
+          body: formData,
+        });
+
+        cleanup();
+
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.error || 'Failed to execute search');
+        }
+
+        return await res.json();
+      } catch (error) {
+        cleanup();
+        throw error;
       }
-
-      return await res.json();
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/search-results"] });
@@ -63,6 +95,7 @@ export default function AgentSearch() {
       setLocation(`/results/${data.id}`);
     },
     onError: (error: any) => {
+      setAnalysisStep(0);
       toast({
         title: "Analysis Failed",
         description: error.message || "Failed to execute analysis",
@@ -118,39 +151,7 @@ export default function AgentSearch() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50">
-        <div className="container max-w-7xl mx-auto px-4">
-          <div className="flex h-16 items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-                <Brain className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <span className="font-bold text-xl hidden sm:inline">PsyProfile</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button 
-                variant="ghost"
-                size="sm"
-                onClick={() => setLocation("/connections")}
-                data-testid="button-connections"
-              >
-                <Link2 className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">Connections</span>
-              </Button>
-              <Button 
-                variant="ghost"
-                size="sm"
-                onClick={() => setLocation("/history")}
-                data-testid="button-history"
-              >
-                <History className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">History</span>
-              </Button>
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
+      <AppHeader showNav={true} />
 
       <main className="container max-w-2xl mx-auto px-4 py-12">
         <div className="space-y-8">
@@ -293,27 +294,65 @@ export default function AgentSearch() {
                 </div>
               </div>
 
-              <Button 
-                className="w-full" 
-                size="lg"
-                onClick={handleSearch}
-                disabled={searchMutation.isPending || !targetName.trim()}
-                data-testid="button-execute-search"
-              >
-                {searchMutation.isPending ? (
-                  <>
+              {searchMutation.isPending ? (
+                <div className="space-y-4">
+                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="relative">
+                        <Brain className="h-6 w-6 text-primary" />
+                        <Sparkles className="h-3 w-3 text-primary absolute -top-1 -right-1 animate-pulse" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-sm">AI Analysis in Progress</p>
+                        <p className="text-xs text-muted-foreground">{analysisSteps[analysisStep]}</p>
+                      </div>
+                    </div>
+                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-primary rounded-full transition-all duration-500"
+                        style={{ width: `${((analysisStep + 1) / analysisSteps.length) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      Step {analysisStep + 1} of {analysisSteps.length}
+                    </p>
+                  </div>
+                  <Button 
+                    className="w-full" 
+                    size="lg"
+                    disabled
+                    data-testid="button-execute-search"
+                  >
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Analyzing...
-                  </>
-                ) : (
-                  <>
-                    <Search className="mr-2 h-4 w-4" />
-                    Analyze
-                  </>
-                )}
-              </Button>
+                  </Button>
+                </div>
+              ) : (
+                <Button 
+                  className="w-full" 
+                  size="lg"
+                  onClick={handleSearch}
+                  disabled={!targetName.trim()}
+                  data-testid="button-execute-search"
+                >
+                  <Search className="mr-2 h-4 w-4" />
+                  Analyze
+                </Button>
+              )}
             </div>
           </Card>
+
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              <Info className="h-4 w-4 inline mr-1" />
+              Tips for better results
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <span className="text-xs bg-secondary px-2 py-1 rounded-full">Include social handles</span>
+              <span className="text-xs bg-secondary px-2 py-1 rounded-full">Add occupation info</span>
+              <span className="text-xs bg-secondary px-2 py-1 rounded-full">Upload relevant files</span>
+            </div>
+          </div>
         </div>
       </main>
     </div>

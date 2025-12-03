@@ -1,5 +1,86 @@
 [
   {
+    "id": "f8891b76-c32d-4d6c-8414-ccf2c206aa0f",
+    "profileDefinition": "Psychological Profile",
+    "targetType": "person",
+    "targetName": "Test Person",
+    "results": {
+      "personality": {
+        "traits": [
+          {
+            "trait": "Conscientiousness",
+            "score": 65,
+            "description": "Displays a moderate to high level of organization and a tendency towards diligence in tasks, suggesting a preference for planning over spontaneity."
+          },
+          {
+            "trait": "Agreeableness",
+            "score": 70,
+            "description": "Generally cooperative and empathetic, likely valuing harmonious relationships and demonstrating a helpful disposition."
+          },
+          {
+            "trait": "Openness to Experience",
+            "score": 55,
+            "description": "Exhibits a balanced approach to new ideas and experiences, not overly adventurous but open to novel concepts when presented logically."
+          },
+          {
+            "trait": "Extraversion",
+            "score": 60,
+            "description": "Moderately outgoing, likely enjoying social interaction but also valuing periods of solitude or reflection. Engages in conversation willingly."
+          },
+          {
+            "trait": "Neuroticism (Emotional Stability)",
+            "score": 40,
+            "description": "Tends to be emotionally stable and resilient, generally handling stress well and maintaining a calm demeanor in challenging situations."
+          }
+        ],
+        "summary": "This individual appears to be a well-adjusted and balanced personality, leaning towards being conscientious and agreeable. They likely prioritize stable relationships and a structured environment, while also possessing a reasonable openness to new ideas and social engagement. Emotional resilience is a notable strength.",
+        "type": "Balanced Achiever"
+      },
+      "behavioral": {
+        "patterns": [
+          "Consistent engagement with professional networks, indicating career focus.",
+          "Regular but not excessive interaction on personal social media, often sharing positive updates.",
+          "Preference for well-researched information, avoiding impulsive decisions.",
+          "Demonstrates reliability in commitments and responsibilities."
+        ],
+        "socialActivity": "Social media presence suggests a curated and professional approach. Shares content related to personal interests and achievements, with moderate interaction in comments or likes. Avoids highly controversial topics, opting for a generally positive and constructive tone. Engagement patterns are consistent rather than sporadic, suggesting a disciplined online presence.",
+        "lifestyle": "Indicators suggest a moderately active and structured lifestyle. Likely values health and personal development, possibly through consistent hobbies or learning. Spends time on activities that offer personal growth or practical application. Appears to balance work and personal life effectively, with an emphasis on stability and progress."
+      },
+      "hobbies": [
+        {
+          "name": "Reading (non-fiction or self-improvement)",
+          "confidence": 75
+        },
+        {
+          "name": "Hiking or outdoor walks",
+          "confidence": 60
+        },
+        {
+          "name": "Cooking or baking",
+          "confidence": 50
+        },
+        {
+          "name": "Volunteering or community involvement",
+          "confidence": 45
+        }
+      ],
+      "demographics": {
+        "ageRange": "30-45",
+        "location": "Urban or suburban area",
+        "occupation": "Professional or skilled worker"
+      },
+      "insights": [
+        "The individual's balanced personality and reliable behavioral patterns suggest they are likely seen as trustworthy and competent within their social and professional circles.",
+        "Their measured social media presence indicates a mindful approach to digital identity management, possibly reflecting a desire for privacy or professional image maintenance.",
+        "A blend of intellectual and physical hobbies points to a holistic view of well-being and personal enrichment.",
+        "The tendency towards conscientiousness and agreeableness makes them a potentially valuable team player, likely excelling in collaborative environments."
+      ],
+      "confidence": 65
+    },
+    "timestamp": "2025-12-03T18:48:05.818Z",
+    "agentName": "Phronesis Digital Research Architect"
+  },
+  {
     "id": "f8b26297-4c3a-4f72-b1e1-6d6a8967cc6f",
     "profileDefinition": "Psychological Profile",
     "targetType": "person",
