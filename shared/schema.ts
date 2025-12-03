@@ -67,7 +67,8 @@ export const insertSearchResultSchema = createInsertSchema(searchResults).omit({
 export type InsertSearchResult = z.infer<typeof insertSearchResultSchema>;
 export type SearchResult = typeof searchResults.$inferSelect;
 
-// Result data structure
+// Result data structure - expanded depth analysis
+// Note: New fields are optional for backward compatibility with older results
 export const searchResultDataSchema = z.object({
   personality: z.object({
     traits: z.array(z.object({
@@ -75,7 +76,9 @@ export const searchResultDataSchema = z.object({
       score: z.number(),
       description: z.string(),
     })),
-    type: z.string().optional(),
+    type: z.string().optional(), // Legacy field for backward compatibility
+    typeCode: z.string().optional(), // 4-letter personality code (e.g., INTJ, ENFP)
+    typeLabel: z.string().optional(), // Full label (e.g., "The Architect", "The Campaigner")
     summary: z.string(),
   }),
   behavioral: z.object({
@@ -83,6 +86,40 @@ export const searchResultDataSchema = z.object({
     socialActivity: z.string(),
     lifestyle: z.string(),
   }),
+  communication: z.object({
+    style: z.string(), // Direct, diplomatic, analytical, expressive, etc.
+    preferredChannels: z.array(z.string()), // Email, phone, in-person, text
+    strengths: z.array(z.string()),
+    challenges: z.array(z.string()),
+  }).optional(),
+  valuesAndMotivations: z.object({
+    coreValues: z.array(z.string()),
+    primaryMotivators: z.array(z.string()),
+    fears: z.array(z.string()),
+    goals: z.array(z.string()),
+  }).optional(),
+  strengthsAndWeaknesses: z.object({
+    strengths: z.array(z.object({
+      area: z.string(),
+      description: z.string(),
+    })),
+    weaknesses: z.array(z.object({
+      area: z.string(),
+      description: z.string(),
+    })),
+    growthAreas: z.array(z.string()),
+  }).optional(),
+  decisionMaking: z.object({
+    style: z.string(), // Analytical, intuitive, collaborative, decisive
+    riskTolerance: z.string(), // Low, moderate, high
+    influencingFactors: z.array(z.string()),
+  }).optional(),
+  emotionalProfile: z.object({
+    emotionalIntelligence: z.string(), // Low, moderate, high
+    stressResponse: z.string(),
+    copingMechanisms: z.array(z.string()),
+    triggers: z.array(z.string()),
+  }).optional(),
   hobbies: z.array(z.object({
     name: z.string(),
     confidence: z.number(),
@@ -91,8 +128,15 @@ export const searchResultDataSchema = z.object({
     ageRange: z.string().optional(),
     location: z.string().optional(),
     occupation: z.string().optional(),
+    education: z.string().optional(),
+    incomeRange: z.string().optional(),
   }).optional(),
   insights: z.array(z.string()),
+  riskFactors: z.array(z.object({
+    factor: z.string(),
+    severity: z.string(), // Low, moderate, high
+    description: z.string(),
+  })).optional(),
   confidence: z.number(),
 });
 
