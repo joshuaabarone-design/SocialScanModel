@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, Search, Loader2, Brain, Upload, FileText, Facebook, Linkedin } from "lucide-react";
+import { Search, Loader2, Brain, Upload, FileText, Facebook, Linkedin, History, Link2 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -58,14 +58,14 @@ export default function AgentSearch() {
       queryClient.invalidateQueries({ queryKey: ["/api/search-results"] });
       toast({
         title: "Analysis Complete",
-        description: "GPT agent has finished analyzing the target.",
+        description: "Psychological profile has been generated successfully.",
       });
       setLocation(`/results/${data.id}`);
     },
     onError: (error: any) => {
       toast({
         title: "Analysis Failed",
-        description: error.message || "Failed to execute agent search",
+        description: error.message || "Failed to execute analysis",
         variant: "destructive",
       });
     },
@@ -120,37 +120,31 @@ export default function AgentSearch() {
     <div className="min-h-screen bg-background">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50">
         <div className="container max-w-7xl mx-auto px-4">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button 
-                variant="ghost" 
-                size="icon"
-                onClick={() => setLocation("/")}
-                data-testid="button-back"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                  <Brain className="h-5 w-5 text-primary-foreground" />
-                </div>
-                <span className="font-bold text-xl">PsyProfile Agent</span>
+          <div className="flex h-16 items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+                <Brain className="h-5 w-5 text-primary-foreground" />
               </div>
+              <span className="font-bold text-xl hidden sm:inline">PsyProfile</span>
             </div>
             <div className="flex items-center gap-2">
               <Button 
-                variant="outline"
+                variant="ghost"
+                size="sm"
                 onClick={() => setLocation("/connections")}
                 data-testid="button-connections"
               >
-                Connections
+                <Link2 className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">Connections</span>
               </Button>
               <Button 
-                variant="outline"
+                variant="ghost"
+                size="sm"
                 onClick={() => setLocation("/history")}
                 data-testid="button-history"
               >
-                Search History
+                <History className="h-4 w-4 mr-2" />
+                <span className="hidden sm:inline">History</span>
               </Button>
               <ThemeToggle />
             </div>
@@ -158,19 +152,19 @@ export default function AgentSearch() {
         </div>
       </header>
 
-      <main className="container max-w-4xl mx-auto px-4 py-16">
+      <main className="container max-w-2xl mx-auto px-4 py-12">
         <div className="space-y-8">
-          <div className="text-center space-y-4">
-            <h1 className="text-4xl font-bold">GPT Agent Search</h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              AI-powered psychological profiling and behavioral analysis
+          <div className="text-center space-y-3">
+            <h1 className="text-3xl font-bold tracking-tight">Psychological Profiling</h1>
+            <p className="text-muted-foreground">
+              AI-powered behavioral analysis and personality insights
             </p>
           </div>
 
-          <Card className="p-8">
-            <div className="space-y-6">
+          <Card className="p-6">
+            <div className="space-y-5">
               <div className="space-y-3">
-                <Label>Target Type</Label>
+                <Label className="text-sm font-medium">Target Type</Label>
                 <RadioGroup 
                   value={targetType} 
                   onValueChange={(value) => setTargetType(value as "person" | "entity")}
@@ -178,22 +172,22 @@ export default function AgentSearch() {
                 >
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="person" id="person" data-testid="radio-person" />
-                    <Label htmlFor="person" className="font-normal cursor-pointer">
-                      Individual Person
+                    <Label htmlFor="person" className="font-normal cursor-pointer text-sm">
+                      Individual
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="entity" id="entity" data-testid="radio-entity" />
-                    <Label htmlFor="entity" className="font-normal cursor-pointer">
-                      Company/Brand
+                    <Label htmlFor="entity" className="font-normal cursor-pointer text-sm">
+                      Company / Brand
                     </Label>
                   </div>
                 </RadioGroup>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="target-name">
-                  {targetType === "person" ? "Person Name" : "Company/Brand Name"}
+                <Label htmlFor="target-name" className="text-sm font-medium">
+                  {targetType === "person" ? "Name" : "Company Name"}
                 </Label>
                 <Input
                   id="target-name"
@@ -202,32 +196,33 @@ export default function AgentSearch() {
                   onChange={(e) => setTargetName(e.target.value)}
                   data-testid="input-target-name"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Enter the name of the {targetType} to analyze
-                </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="additional-info">Additional Information (Optional)</Label>
+                <Label htmlFor="additional-info" className="text-sm font-medium">
+                  Additional Context
+                  <span className="text-muted-foreground font-normal ml-1">(optional)</span>
+                </Label>
                 <Textarea
                   id="additional-info"
-                  placeholder="Provide any additional context, social media handles, or specific aspects to focus on..."
+                  placeholder="Social media handles, specific aspects to analyze, background info..."
                   value={additionalInfo}
                   onChange={(e) => setAdditionalInfo(e.target.value)}
-                  rows={4}
+                  rows={3}
+                  className="resize-none"
                   data-testid="input-additional-info"
                 />
-                <p className="text-xs text-muted-foreground">
-                  This helps the AI agent provide more targeted analysis
-                </p>
               </div>
 
               {connections && connections.length > 0 && (
                 <div className="space-y-2">
-                  <Label htmlFor="social-connection">Use Connected Account (Optional)</Label>
+                  <Label htmlFor="social-connection" className="text-sm font-medium">
+                    Connected Account
+                    <span className="text-muted-foreground font-normal ml-1">(optional)</span>
+                  </Label>
                   <Select value={selectedConnection || undefined} onValueChange={setSelectedConnection}>
                     <SelectTrigger id="social-connection" data-testid="select-connection">
-                      <SelectValue placeholder="None - Manual entry" />
+                      <SelectValue placeholder="Select account to include" />
                     </SelectTrigger>
                     <SelectContent>
                       {connections.map((conn) => (
@@ -241,15 +236,15 @@ export default function AgentSearch() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Automatically fetch profile data from your connected social media account
-                  </p>
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="file-upload">Upload Source File (Optional)</Label>
-                <div className="border-2 border-dashed rounded-md p-6 hover-elevate active-elevate-2 transition-colors">
+                <Label htmlFor="file-upload" className="text-sm font-medium">
+                  Source File
+                  <span className="text-muted-foreground font-normal ml-1">(optional)</span>
+                </Label>
+                <div className="border border-dashed rounded-lg p-4 hover:border-primary/50 transition-colors">
                   <input
                     id="file-upload"
                     type="file"
@@ -260,45 +255,42 @@ export default function AgentSearch() {
                   />
                   <label 
                     htmlFor="file-upload" 
-                    className="flex flex-col items-center gap-2 cursor-pointer"
+                    className="flex items-center gap-3 cursor-pointer"
                   >
                     {selectedFile ? (
                       <>
-                        <FileText className="h-8 w-8 text-primary" />
-                        <div className="text-center">
-                          <p className="font-medium">{selectedFile.name}</p>
+                        <FileText className="h-5 w-5 text-primary flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{selectedFile.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {(selectedFile.size / 1024).toFixed(2)} KB
+                            {(selectedFile.size / 1024).toFixed(1)} KB
                           </p>
                         </div>
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="ghost"
                           size="sm"
                           onClick={(e) => {
                             e.preventDefault();
                             setSelectedFile(null);
                           }}
                         >
-                          Remove File
+                          Remove
                         </Button>
                       </>
                     ) : (
                       <>
-                        <Upload className="h-8 w-8 text-muted-foreground" />
-                        <div className="text-center">
-                          <p className="font-medium">Click to upload a file</p>
+                        <Upload className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-sm">Upload a file</p>
                           <p className="text-xs text-muted-foreground">
-                            Text, Markdown, JSON, or CSV (max 5MB)
+                            TXT, MD, JSON, or CSV (max 5MB)
                           </p>
                         </div>
                       </>
                     )}
                   </label>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  The agent will extract text and use any URLs found as source citations
-                </p>
               </div>
 
               <Button 
@@ -310,31 +302,16 @@ export default function AgentSearch() {
               >
                 {searchMutation.isPending ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    AI Agent Analyzing...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Analyzing...
                   </>
                 ) : (
                   <>
-                    <Search className="mr-2 h-5 w-5" />
-                    Execute Agent Search
+                    <Search className="mr-2 h-4 w-4" />
+                    Analyze
                   </>
                 )}
               </Button>
-            </div>
-          </Card>
-
-          <Card className="p-6 bg-muted/50">
-            <div className="space-y-3">
-              <h3 className="font-semibold flex items-center gap-2">
-                <Brain className="h-5 w-5 text-primary" />
-                How It Works
-              </h3>
-              <ol className="space-y-2 text-sm text-muted-foreground list-decimal list-inside">
-                <li>Agent retrieves its configuration (instructions) from Supabase Storage</li>
-                <li>GPT processes the configuration and your input to build a search strategy</li>
-                <li>AI analyzes publicly available information and social media patterns</li>
-                <li>Results are compiled into a comprehensive psychological profile</li>
-              </ol>
             </div>
           </Card>
         </div>
