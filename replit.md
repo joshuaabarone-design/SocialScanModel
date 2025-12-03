@@ -61,6 +61,20 @@ Preferred communication style: Simple, everyday language.
 - Structured JSON response schema for analysis results enforced via Zod validation
 - Fallback instructions if configuration is unavailable
 
+**Expanded Analysis Output** (Deep Psychological Profile):
+- **4-Letter Personality Code**: MBTI-style typing (e.g., INTJ, ENFP) with descriptive label
+- **Personality Profile**: Traits with scores, summary
+- **Communication Style**: Primary style, preferred channels, strengths/challenges
+- **Values & Motivations**: Core values, motivators, fears, goals
+- **Strengths & Weaknesses**: Detailed areas with descriptions, growth areas
+- **Decision Making**: Style, risk tolerance, influencing factors
+- **Emotional Profile**: EQ level, stress response, coping mechanisms, triggers
+- **Risk Factors**: Identified risks with severity levels (Low/Moderate/High)
+- **Behavioral Patterns**: Social activity, lifestyle, key patterns
+- **Demographics**: Age range, location, occupation, education, income range
+- **Hobbies & Interests**: Identified hobbies with confidence scores
+- **Key Insights**: Actionable insights from the analysis
+
 **File Upload and URL Processing** (User Uploads):
 - Multer middleware for handling file uploads (max 5MB)
 - Automatic text extraction from uploaded files (.txt, .md, .json, .csv)
