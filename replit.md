@@ -47,10 +47,12 @@ Preferred communication style: Simple, everyday language.
 **API Structure**: RESTful endpoints with the following key routes:
 - `GET /api/agent/config` - Retrieves current agent configuration
 - `POST /api/agent/push` - Receives agent configurations from Agent Forge (no auth required)
-- `POST /api/agent/search` - Executes GPT agent analysis on a target (supports multipart/form-data for file uploads)
+- `POST /api/agent/search` - Executes Gemini agent analysis on a target (supports multipart/form-data for file uploads)
 - `GET /api/search-results` - Retrieves all search history
 - `GET /api/search-results/:id` - Retrieves specific search result by ID
 - `GET /api/storage/status` - Check agent configuration status
+- `GET /api/output/latest` - Get latest analysis result for chaining to other agent apps
+- `GET /api/output/history` - Get history of analysis results (last 100)
 
 **Agent System**: 
 - Gemini AI integration for intelligent analysis (via Replit AI Integrations)

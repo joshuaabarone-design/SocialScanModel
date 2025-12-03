@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
-import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage } from "./agentStorage";
+import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage, saveLatestResultToFile, getLatestResultFromFile, getResultsHistoryFromFile, OutputResult } from "./agentStorage";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
@@ -220,6 +220,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         results: searchResults,
       });
 
+      // Get agent name for output
+      let agentName = "Unknown Agent";
+      try {
+        if (configText) {
+          const config = JSON.parse(configText);
+          agentName = config.name || "Unknown Agent";
+        }
+      } catch {}
+
+      // Save to file storage for chaining to other agent apps
+      const outputResult: OutputResult = {
+        id: storedResult.id,
+        targetType: validatedData.targetType,
+        targetName: validatedData.targetName,
+        results: searchResults,
+        timestamp: storedResult.createdAt.toISOString(),
+        agentName,
+      };
+      await saveLatestResultToFile(outputResult);
+      console.log(`📁 Result saved to file storage for agent chaining`);
+
       // Send profile to BRS asynchronously (don't block response)
       if (isBRSEnabled) {
         const brsProfile: BRSProfile = {
@@ -308,10 +329,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         configured: !!config,
         agentName: config ? JSON.parse(config).name : null,
         pushEndpoint: "/api/agent/push",
+        outputEndpoint: "/api/output/latest",
         hint: "Push agent configurations via POST to /api/agent/push"
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to check status" });
+    }
+  });
+
+  // Output endpoints for chaining to other agent apps
+  // Get the latest analysis result from file storage
+  app.get("/api/output/latest", async (req, res) => {
+    try {
+      const result = await getLatestResultFromFile();
+      
+      if (!result) {
+        return res.status(404).json({ 
+          error: "No results available yet",
+          hint: "Run an analysis first to generate output"
+        });
+      }
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching latest output:", error);
+      res.status(500).json({ error: "Failed to fetch latest output" });
+    }
+  });
+
+  // Get results history from file storage (for other agent apps)
+  app.get("/api/output/history", async (req, res) => {
+    try {
+      const history = await getResultsHistoryFromFile();
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching output history:", error);
+      res.status(500).json({ error: "Failed to fetch output history" });
     }
   });
 
