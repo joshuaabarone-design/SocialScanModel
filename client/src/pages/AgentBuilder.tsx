@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ArrowLeft, FileText, Loader2, Sparkles, Download, RefreshCw } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2, Sparkles, Download, Upload } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
@@ -28,32 +27,17 @@ interface AgentDefinition {
 
 export default function AgentBuilder() {
   const { toast } = useToast();
-  // Hardcoded defaults - modify these to match your Supabase storage
-  const [bucketName, setBucketName] = useState("test");
-  const [filePath, setFilePath] = useState("test.docx");
+  const [documentText, setDocumentText] = useState("");
   const [generatedAgent, setGeneratedAgent] = useState<AgentDefinition | null>(null);
 
-  // List all buckets
-  const { data: bucketsData, refetch: refetchBuckets, isLoading: bucketsLoading } = useQuery<{ buckets: Array<{ name: string; id: string }> }>({
-    queryKey: ['/api/supabase/buckets'],
-    enabled: false,
-  });
-
-  // List files in bucket
-  const { data: filesData, refetch: refetchFiles, isLoading: filesLoading } = useQuery<{ files: Array<{ name: string; id: string }> }>({
-    queryKey: [`/api/supabase/buckets/${encodeURIComponent(bucketName)}/files`],
-    enabled: false,
-  });
-
   const generateMutation = useMutation({
-    mutationFn: async (data: { bucketName: string; filePath: string }) => {
+    mutationFn: async (data: { documentText: string }) => {
       const response = await apiRequest(
         'POST',
         '/api/agent/generate-definition',
         {
-          bucketName: data.bucketName,
-          filePath: data.filePath,
-          saveToSupabase: true,
+          documentText: data.documentText,
+          saveToStorage: true,
         }
       );
       return await response.json();
@@ -65,7 +49,7 @@ export default function AgentBuilder() {
         : '';
       toast({
         title: "Agent Generated!",
-        description: `Agent definition created and saved to Supabase.${sourcesMsg}`,
+        description: `Agent definition created and saved to storage.${sourcesMsg}`,
       });
     },
     onError: (error: Error) => {
@@ -78,16 +62,16 @@ export default function AgentBuilder() {
   });
 
   const handleGenerate = () => {
-    if (!bucketName.trim() || !filePath.trim()) {
+    if (!documentText.trim()) {
       toast({
         title: "Missing Information",
-        description: "Please provide both bucket name and file path",
+        description: "Please paste your document text",
         variant: "destructive",
       });
       return;
     }
 
-    generateMutation.mutate({ bucketName, filePath });
+    generateMutation.mutate({ documentText });
   };
 
   const downloadConfig = () => {
@@ -125,46 +109,40 @@ export default function AgentBuilder() {
       <main className="container mx-auto px-4 py-8 max-w-5xl">
         <Card className="p-6 mb-6">
           <div className="mb-6">
-            <h2 className="text-xl font-semibold mb-2">Auto-Generate Agent from Document</h2>
+            <h2 className="text-xl font-semibold mb-2">Generate Agent from Document</h2>
             <p className="text-muted-foreground mb-3">
-              Upload a Word document to Supabase Storage, then generate an AI agent definition automatically using GPT.
-              The system will extract URLs from the document, fetch and cache source materials, and use both to create a comprehensive agent.
+              Paste document text below to generate an AI agent definition. The system will extract URLs, 
+              fetch source materials, and create a comprehensive agent configuration.
             </p>
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 mb-4">
+              <p className="text-sm text-blue-600 dark:text-blue-400">
+                <strong>Tip:</strong> For automatic updates, use Agent Forge to push configurations directly via the API endpoint.
+              </p>
+            </div>
             <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
               <p className="text-sm text-amber-600 dark:text-amber-500">
-                <strong>Admin Only:</strong> This feature fetches URLs found in documents. Only process documents from trusted sources you control.
+                <strong>Admin Only:</strong> This feature fetches URLs found in documents. Only process documents from trusted sources.
               </p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="bucketName" data-testid="label-bucket">Bucket Name</Label>
-              <Input
-                id="bucketName"
-                data-testid="input-bucket"
-                value={bucketName}
-                onChange={(e) => setBucketName(e.target.value)}
-                placeholder="test"
-                disabled={generateMutation.isPending}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="filePath" data-testid="label-filepath">File Name</Label>
-              <Input
-                id="filePath"
-                data-testid="input-filepath"
-                value={filePath}
-                onChange={(e) => setFilePath(e.target.value)}
-                placeholder="test.docx"
+              <Label htmlFor="documentText" data-testid="label-document">Document Text</Label>
+              <Textarea
+                id="documentText"
+                data-testid="textarea-document"
+                value={documentText}
+                onChange={(e) => setDocumentText(e.target.value)}
+                placeholder="Paste your document text here..."
+                className="min-h-[200px]"
                 disabled={generateMutation.isPending}
               />
             </div>
 
             <Button
               onClick={handleGenerate}
-              disabled={generateMutation.isPending}
+              disabled={generateMutation.isPending || !documentText.trim()}
               className="w-full"
               data-testid="button-generate"
             >
@@ -287,10 +265,10 @@ export default function AgentBuilder() {
 
             <div className="mt-6 p-4 bg-muted rounded-md">
               <p className="text-sm text-muted-foreground">
-                ✓ This agent definition has been saved to Supabase as <code className="text-xs bg-background px-1 py-0.5 rounded">agent-config.json</code>
+                This agent definition has been saved and is now active.
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                The agent will now use these instructions when performing searches.
+                The agent will use these instructions when performing searches.
               </p>
             </div>
           </Card>
@@ -299,13 +277,19 @@ export default function AgentBuilder() {
         <Card className="p-6 mt-6">
           <h3 className="font-semibold mb-2">How It Works</h3>
           <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-            <li>Upload a Word document (.docx) to your Supabase Storage bucket</li>
-            <li>Enter the bucket name and file path above</li>
-            <li>Click "Generate Agent Definition" to analyze the document with GPT</li>
+            <li>Paste your document text above (or use Agent Forge for automatic updates)</li>
+            <li>Click "Generate Agent Definition" to analyze the content with GPT</li>
             <li>GPT will extract the purpose, methods, tasks, and rules from your document</li>
             <li>A comprehensive agent configuration is automatically created and saved</li>
             <li>The agent will use these instructions when analyzing targets</li>
           </ol>
+          <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+            <p className="text-sm font-medium mb-1">Agent Forge Integration</p>
+            <p className="text-xs text-muted-foreground">
+              Configure Agent Forge to POST to <code className="bg-background px-1 py-0.5 rounded">/api/agent/push</code> with your agent configuration.
+              Include the API key in the <code className="bg-background px-1 py-0.5 rounded">X-API-Key</code> header.
+            </p>
+          </div>
         </Card>
       </main>
     </div>

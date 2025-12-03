@@ -2,11 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
-import { getAgentConfigFromStorage } from "./supabase";
+import { getAgentConfigFromReplitStorage, saveAgentConfigToReplitStorage, getSourcesCacheFromReplitStorage, saveSourcesCacheToReplitStorage } from "./agentStorage";
 import { executeAgentSearch } from "./agent";
 import { searchRequestSchema, searchResultDataSchema, insertSocialConnectionSchema } from "@shared/schema";
 import { extractTextFromFile, extractUrls } from "./fileProcessor";
-import { downloadDocxFromStorage, listFilesInBucket, listBuckets, uploadAgentConfig, uploadSourcesCache, getSourcesCache } from "./supabase";
 import { extractTextFromDocx, cleanDocumentText } from "./documentProcessor";
 import { buildAgentDefinitionFromDocument } from "./agentBuilder";
 import { fetchMultipleSources, SourcesCache } from "./sourceFetcher";
@@ -25,14 +24,14 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get agent configuration from Supabase storage
+  // Get agent configuration from Replit Object Storage
   app.get("/api/agent/config", async (req, res) => {
     try {
-      const config = await getAgentConfigFromStorage();
+      const config = await getAgentConfigFromReplitStorage();
       
       if (!config) {
         return res.status(404).json({ 
-          error: "Agent configuration not found. Either Supabase credentials are missing or 'agent-config.json' is not uploaded to your 'agent-configs' bucket." 
+          error: "Agent configuration not found. Set AGENT_CONFIG_DIR env var and create agent-config.json in Replit Object Storage." 
         });
       }
 
@@ -47,6 +46,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching agent config:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to fetch agent configuration";
       res.status(400).json({ error: errorMessage });
+    }
+  });
+
+  // Push agent configuration from Agent Forge
+  app.post("/api/agent/push", async (req, res) => {
+    try {
+      const apiKey = req.headers["x-api-key"] || req.headers["authorization"]?.replace("Bearer ", "");
+      const expectedKey = process.env.AGENTFORGE_API_KEY;
+
+      if (!expectedKey) {
+        return res.status(500).json({ 
+          error: "AGENTFORGE_API_KEY not configured on server" 
+        });
+      }
+
+      if (!apiKey || apiKey !== expectedKey) {
+        return res.status(401).json({ error: "Invalid or missing API key" });
+      }
+
+      const agentConfig = req.body;
+
+      if (!agentConfig || typeof agentConfig !== "object") {
+        return res.status(400).json({ error: "Invalid agent configuration - expected JSON object" });
+      }
+
+      if (!agentConfig.name && !agentConfig.systemPrompt && !agentConfig.instructions) {
+        return res.status(400).json({ 
+          error: "Agent configuration must have at least a name, systemPrompt, or instructions" 
+        });
+      }
+
+      const configJson = JSON.stringify(agentConfig, null, 2);
+      const saved = await saveAgentConfigToReplitStorage(configJson);
+
+      if (!saved) {
+        return res.status(500).json({ error: "Failed to save agent configuration" });
+      }
+
+      console.log(`✅ Agent configuration pushed from Agent Forge: "${agentConfig.name || 'Unnamed'}"`);
+      
+      res.json({ 
+        success: true, 
+        message: "Agent configuration updated",
+        agent: agentConfig.name || "Unnamed Agent"
+      });
+    } catch (error) {
+      console.error("Error in agent push:", error);
+      res.status(500).json({ error: "Failed to push agent configuration" });
     }
   });
 
@@ -140,9 +187,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate request body
       const validatedData = searchRequestSchema.parse(requestData);
 
-      // Get agent configuration from Supabase (with fallback)
-      console.log("🔍 Loading active agent configuration from Supabase...");
-      const configText = await getAgentConfigFromStorage();
+      // Get agent configuration from Replit Object Storage (with fallback)
+      console.log("🔍 Loading active agent configuration from Replit storage...");
+      const configText = await getAgentConfigFromReplitStorage();
       
       let agentInstructions: string;
       
@@ -260,181 +307,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Check Supabase configuration
-  app.get("/api/supabase/status", async (req, res) => {
+  // Check storage configuration status
+  app.get("/api/storage/status", async (req, res) => {
     try {
-      const url = process.env.SUPABASE_URL || '';
-      const hasKey = !!process.env.SUPABASE_ANON_KEY;
-      
-      // Show partial URL for debugging (first 30 chars + last 15 chars)
-      const urlPreview = url.length > 45 
-        ? `${url.substring(0, 30)}...${url.substring(url.length - 15)}`
-        : url;
+      const configDir = process.env.AGENT_CONFIG_DIR || '';
+      const hasApiKey = !!process.env.AGENTFORGE_API_KEY;
       
       res.json({
-        configured: !!url && hasKey,
-        url: urlPreview,
-        hasKey: hasKey,
-        urlLength: url.length,
-        hint: "URL should be like: https://xxxxx.supabase.co"
+        configured: !!configDir,
+        configDir: configDir ? `${configDir.substring(0, 20)}...` : null,
+        pushEndpointReady: hasApiKey,
+        hint: "Set AGENT_CONFIG_DIR to /bucket-name/path format"
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to check status" });
     }
   });
 
-  // List all Supabase storage buckets
-  app.get("/api/supabase/buckets", async (req, res) => {
-    try {
-      console.log('=== Attempting to list all buckets ===');
-      console.log('Supabase URL configured:', !!process.env.SUPABASE_URL);
-      console.log('Supabase Key configured:', !!process.env.SUPABASE_ANON_KEY);
-      
-      const buckets = await listBuckets();
-      
-      console.log('Buckets result:', buckets);
-      
-      if (!buckets) {
-        console.log('ERROR: listBuckets returned null');
-        return res.status(404).json({ 
-          error: "Could not list buckets",
-          details: "listBuckets() returned null - check Supabase credentials and permissions"
-        });
-      }
-
-      console.log(`SUCCESS: Found ${buckets.length} buckets`);
-      res.json({ buckets });
-    } catch (error) {
-      console.error("EXCEPTION in /api/supabase/buckets:", error);
-      res.status(500).json({ error: "Failed to list buckets", details: error instanceof Error ? error.message : String(error) });
-    }
-  });
-
-  // List files in a Supabase storage bucket
-  app.get("/api/supabase/buckets/:bucketName/files", async (req, res) => {
-    try {
-      const { bucketName } = req.params;
-      const folder = req.query.folder as string || '';
-      
-      console.log(`Attempting to list files in bucket: "${bucketName}", folder: "${folder}"`);
-      
-      const files = await listFilesInBucket(bucketName, folder);
-      
-      console.log(`Files result:`, files);
-      
-      if (!files) {
-        return res.status(404).json({ error: `Could not list files in bucket "${bucketName}"` });
-      }
-
-      res.json({ files });
-    } catch (error) {
-      console.error("Error listing files:", error);
-      res.status(500).json({ error: "Failed to list files", details: error instanceof Error ? error.message : String(error) });
-    }
-  });
-
-  // Download and parse a Word document from Supabase
-  app.post("/api/supabase/parse-document", async (req, res) => {
-    try {
-      const { bucketName, filePath } = req.body;
-
-      if (!bucketName || !filePath) {
-        return res.status(400).json({ error: "bucketName and filePath are required" });
-      }
-
-      // Download document from Supabase
-      const buffer = await downloadDocxFromStorage(bucketName, filePath);
-      
-      if (!buffer) {
-        return res.status(404).json({ error: "Document not found in Supabase storage" });
-      }
-
-      // Extract text from Word document
-      const rawText = await extractTextFromDocx(buffer);
-      const cleanedText = cleanDocumentText(rawText);
-
-      res.json({
-        text: cleanedText,
-        characterCount: cleanedText.length,
-        wordCount: cleanedText.split(/\s+/).length,
-      });
-    } catch (error) {
-      console.error("Error parsing document:", error);
-      res.status(500).json({ error: "Failed to parse document" });
-    }
-  });
-
-  // Generate agent definition from document text
+  // Generate agent definition from document text (simplified - accepts text directly)
   app.post("/api/agent/generate-definition", async (req, res) => {
     try {
-      // Check required credentials
       if (!process.env.OPENAI_API_KEY) {
         return res.status(400).json({ 
           error: "OpenAI API key not configured. Please set OPENAI_API_KEY in environment variables." 
         });
       }
 
-      if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+      const { documentText, saveToStorage = true, fetchSources = true } = req.body;
+
+      if (!documentText) {
         return res.status(400).json({ 
-          error: "Supabase credentials not configured. Please set SUPABASE_URL and SUPABASE_ANON_KEY in environment variables." 
+          error: "documentText is required" 
         });
       }
 
-      const { documentText, bucketName, filePath, saveToSupabase = true, fetchSources = true } = req.body;
-
-      let textToAnalyze = documentText;
-
-      // If bucket and file path provided, download and parse the document
-      if (!documentText && bucketName && filePath) {
-        const buffer = await downloadDocxFromStorage(bucketName, filePath);
-        
-        if (!buffer) {
-          return res.status(404).json({ 
-            error: `Document not found in Supabase storage. Bucket: '${bucketName}', Path: '${filePath}'` 
-          });
-        }
-
-        const rawText = await extractTextFromDocx(buffer);
-        textToAnalyze = cleanDocumentText(rawText);
-      }
-
-      if (!textToAnalyze) {
-        return res.status(400).json({ 
-          error: "Either documentText or bucketName+filePath must be provided" 
-        });
-      }
-
-      // Extract URLs from document
-      const urls = extractUrls(textToAnalyze);
+      const urls = extractUrls(documentText);
       console.log(`Found ${urls.length} URLs in document`);
 
       let sourcesCache: SourcesCache | undefined;
       let existingCache = null;
 
-      // Fetch sources if requested and URLs exist
       if (fetchSources && urls.length > 0) {
-        // Try to load existing sources cache first
-        existingCache = await getSourcesCache();
+        existingCache = await getSourcesCacheFromReplitStorage();
         
         if (existingCache) {
-          console.log("Using existing sources cache from Supabase");
+          console.log("Using existing sources cache from Replit storage");
           sourcesCache = existingCache;
         } else {
-          console.log("No existing cache - fetching sources now (this may take a while)...");
-          
-          // Fetch sources from URLs
+          console.log("No existing cache - fetching sources now...");
           sourcesCache = await fetchMultipleSources(urls, 10);
-          
-          // Save sources cache to Supabase
-          await uploadSourcesCache(sourcesCache);
-          console.log("Sources cache saved to Supabase");
+          await saveSourcesCacheToReplitStorage(sourcesCache);
+          console.log("Sources cache saved to Replit storage");
         }
       }
 
-      // Generate agent definition using OpenAI (with sources if available)
-      const agentDefinition = await buildAgentDefinitionFromDocument(textToAnalyze, sourcesCache);
+      const agentDefinition = await buildAgentDefinitionFromDocument(documentText, sourcesCache);
 
-      // Validate the generated definition
       if (!agentDefinition.name || !agentDefinition.description || !agentDefinition.systemPrompt) {
         console.error("Invalid agent definition generated:", agentDefinition);
         return res.status(500).json({ 
@@ -442,16 +370,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Save to Supabase as agent-config.json if requested
-      if (saveToSupabase) {
+      if (saveToStorage) {
         const configJson = JSON.stringify(agentDefinition, null, 2);
-        console.log("📝 Saving generated agent to Supabase (agent-configs/agent-config.json)...");
-        const uploadSuccess = await uploadAgentConfig(configJson);
+        console.log("📝 Saving generated agent to Replit storage...");
+        const uploadSuccess = await saveAgentConfigToReplitStorage(configJson);
         
         if (uploadSuccess) {
-          console.log("✅ Agent configuration saved successfully - this is now the ACTIVE agent!");
+          console.log("✅ Agent configuration saved - this is now the ACTIVE agent!");
         } else {
-          console.warn("❌ Failed to upload agent config to Supabase, but continuing");
+          console.warn("❌ Failed to save agent config, but continuing");
         }
       }
 
