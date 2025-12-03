@@ -6,7 +6,7 @@ PsyProfile is an AI-powered web application that performs psychological profilin
 
 **NEW: Social Media Integration** - Users can now connect their Facebook or LinkedIn accounts to automatically fetch profile data for analysis. The agent can access connected accounts directly instead of requiring manual data entry.
 
-The system retrieves configurable agent instructions from Supabase Storage, allowing dynamic customization of analysis behavior without code changes. The application uses a **hybrid URL handling approach**: user-uploaded files treat URLs as citations only (secure), while the Agent Builder (admin-controlled) fetches and caches URL content to create comprehensive agent definitions. Results are presented through a modern dashboard interface with data visualizations.
+**Agent Forge Integration**: Agent configurations can be pushed directly from the Agent Forge app via `POST /api/agent/push`, enabling centralized agent management across multiple applications. The system stores agent configurations locally in `data/agent-config.json`. Results are presented through a modern dashboard interface with data visualizations.
 
 ## User Preferences
 
@@ -46,21 +46,24 @@ Preferred communication style: Simple, everyday language.
 **Server Framework**: Express.js on Node.js
 
 **API Structure**: RESTful endpoints with the following key routes:
-- `GET /api/agent/config` - Retrieves agent configuration from Supabase Storage
+- `GET /api/agent/config` - Retrieves current agent configuration
+- `POST /api/agent/push` - Receives agent configurations from Agent Forge (no auth required)
 - `POST /api/agent/search` - Executes GPT agent analysis on a target (supports multipart/form-data for file uploads)
 - `GET /api/search-results` - Retrieves all search history
 - `GET /api/search-results/:id` - Retrieves specific search result by ID
+- `GET /api/storage/status` - Check agent configuration status
 
 **Agent System**: 
 - OpenAI GPT integration for intelligent analysis
-- Agent instructions dynamically loaded from Supabase Storage (`agent-config.json`)
+- Agent instructions stored locally in `data/agent-config.json`
+- **Agent Forge Integration**: Configurations pushed via `POST /api/agent/push`
 - Structured JSON response schema for analysis results enforced via Zod validation
 - Fallback instructions if configuration is unavailable
-- **Auto-generate agent definitions from Word documents** (.docx files in Supabase Storage)
-  - Downloads and parses .docx files using mammoth library
-  - Uses GPT-4o-mini to analyze document and extract agent configuration
+- **Auto-generate agent definitions from text** (via Agent Builder page)
+  - Paste document text directly
+  - Uses GPT-4o-mini to analyze content and extract agent configuration
   - Automatically creates structured agent definitions with system prompts, knowledge scope, behavior rules, tasks, and risk limits
-  - Saves generated configuration directly to Supabase as agent-config.json
+  - Saves generated configuration locally
 
 **File Upload and URL Processing** (User Uploads):
 - Multer middleware for handling file uploads (max 5MB)
@@ -69,17 +72,17 @@ Preferred communication style: Simple, everyday language.
 - Extracted URLs are passed to GPT as source citations only (URLs are NOT fetched to prevent SSRF attacks)
 
 **Source Fetching and Caching** (Agent Builder Only):
-- **Admin-controlled workflow**: Only the system administrator uploads documents to Supabase and triggers agent generation
+- **Admin-controlled workflow**: Only the system administrator uploads documents and triggers agent generation
 - URL fetching with comprehensive security validation:
   - Blocks all private IPv4 ranges (10.x, 172.16-31.x, 192.168.x, 127.x, 169.254.x, carrier-grade NAT, test networks, multicast, reserved)
   - Blocks all private IPv6 ranges (loopback, link-local, unique local, IPv4-mapped)
   - Validates DNS resolution to ensure hostnames don't resolve to private IPs
   - Blocks localhost, internal domains (.local, .internal, .corp), and metadata services
   - Fails closed: blocks URLs if DNS resolution fails
-- **Security Context**: Since this is admin-controlled (admin uploads trusted documents to Supabase), the risk surface is limited to processing malicious documents from compromised sources
+- **Security Context**: Since this is admin-controlled (admin uploads trusted documents), the risk surface is limited to processing malicious documents from compromised sources
 - **Known Limitation**: DNS rebinding attacks are theoretically possible but mitigated by admin-only access control
 - Fetches URL content using jsdom for HTML parsing
-- Caches fetched sources to Supabase Storage (`sources-cache.json`)
+- Caches fetched sources locally (`data/sources-cache.json`)
 - First run: fetches and caches sources; subsequent runs: uses cached data
 - Integration with agent generation to create comprehensive definitions using both document and source materials
 
@@ -135,11 +138,11 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Architectural Decisions
 
-**Agent Configuration via Storage**:
+**Agent Configuration via Local Storage + Agent Forge**:
 - **Problem**: Need flexible agent behavior without redeployment
-- **Solution**: Store agent instructions in Supabase Storage bucket (`agent-configs`)
-- **Rationale**: Enables non-technical users to modify analysis behavior; separates configuration from code; supports versioning
-- **Trade-offs**: Adds external dependency; requires Supabase credentials; potential single point of failure
+- **Solution**: Store agent instructions locally in `data/agent-config.json`; accept pushes from Agent Forge via `/api/agent/push`
+- **Rationale**: Enables centralized agent management across apps; separates configuration from code; no external storage dependencies
+- **Trade-offs**: Configuration lost if data directory is cleared; no built-in versioning (rely on Agent Forge for that)
 
 **In-Memory vs. Persistent Storage**:
 - **Current Choice**: In-memory storage implementation
@@ -192,12 +195,6 @@ The application supports OAuth 2.0 authentication for Facebook and LinkedIn. To 
 ## External Dependencies
 
 ### Third-Party Services
-
-**Supabase**:
-- **Purpose**: Storage backend for agent configuration files
-- **Integration**: Supabase JS client library (`@supabase/supabase-js`)
-- **Configuration**: Requires `SUPABASE_URL` and `SUPABASE_ANON_KEY` environment variables
-- **Usage**: Storage bucket `agent-configs` contains `agent-config.json` with agent instructions
 
 **OpenAI**:
 - **Purpose**: GPT agent for psychological analysis

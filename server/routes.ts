@@ -31,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!config) {
         return res.status(404).json({ 
-          error: "Agent configuration not found. Set AGENT_CONFIG_DIR env var and create agent-config.json in Replit Object Storage." 
+          error: "Agent configuration not found. Push a configuration via /api/agent/push or use the Agent Builder." 
         });
       }
 
@@ -305,14 +305,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Check storage configuration status
   app.get("/api/storage/status", async (req, res) => {
     try {
-      const configDir = process.env.AGENT_CONFIG_DIR || '';
-      const hasApiKey = !!process.env.AGENTFORGE_API_KEY;
+      const config = await getAgentConfigFromReplitStorage();
       
       res.json({
-        configured: !!configDir,
-        configDir: configDir ? `${configDir.substring(0, 20)}...` : null,
-        pushEndpointReady: hasApiKey,
-        hint: "Set AGENT_CONFIG_DIR to /bucket-name/path format"
+        configured: !!config,
+        agentName: config ? JSON.parse(config).name : null,
+        pushEndpoint: "/api/agent/push",
+        hint: "Push agent configurations via POST to /api/agent/push"
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to check status" });
