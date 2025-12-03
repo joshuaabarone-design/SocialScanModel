@@ -137,6 +137,11 @@ export const searchResultDataSchema = z.object({
     severity: z.string(), // Low, moderate, high
     description: z.string(),
   })).optional(),
+  dataSources: z.array(z.object({
+    type: z.string(), // 'file', 'social', 'url', 'manual', 'inference'
+    name: z.string(),
+    description: z.string().optional(),
+  })).optional(),
   confidence: z.number(),
 });
 

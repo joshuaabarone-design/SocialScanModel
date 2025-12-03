@@ -15,7 +15,7 @@ import {
   ArrowLeft, Download, Share2, Brain, TrendingUp, Users, Sparkles, 
   Loader2, CheckCircle2, AlertCircle, Clock, FileJson, FileText, ChevronDown,
   MessageSquare, Heart, Target, Scale, Zap, AlertTriangle,
-  ThumbsUp, ThumbsDown, TrendingDown
+  ThumbsUp, ThumbsDown, TrendingDown, Database, FileUp, Link, User, Lightbulb
 } from "lucide-react";
 import type { SearchResult, SearchResultData } from "@shared/schema";
 
@@ -258,6 +258,21 @@ export default function SearchResults() {
     data.insights.forEach((insight, i) => {
       lines.push(`${i + 1}. ${insight}`);
     });
+
+    // Data Sources
+    if (data.dataSources && data.dataSources.length > 0) {
+      lines.push("");
+      lines.push("───────────────────────────────────────────────────────────────");
+      lines.push("DATA SOURCES");
+      lines.push("───────────────────────────────────────────────────────────────");
+      lines.push("");
+      data.dataSources.forEach(source => {
+        lines.push(`  [${source.type.toUpperCase()}] ${source.name}`);
+        if (source.description) {
+          lines.push(`    → ${source.description}`);
+        }
+      });
+    }
 
     lines.push("");
     lines.push("═══════════════════════════════════════════════════════════════");
@@ -771,6 +786,39 @@ export default function SearchResults() {
                   ))}
                 </ul>
               </Card>
+
+              {/* Data Sources */}
+              {data.dataSources && data.dataSources.length > 0 && (
+                <Card className="p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Database className="h-5 w-5 text-primary" />
+                    <h2 className="text-xl font-semibold">Data Sources</h2>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {data.dataSources.map((source, index) => (
+                      <div key={index} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
+                        <div className="mt-0.5">
+                          {source.type === 'file' && <FileUp className="h-4 w-4 text-blue-500" />}
+                          {source.type === 'url' && <Link className="h-4 w-4 text-green-500" />}
+                          {source.type === 'social' && <User className="h-4 w-4 text-purple-500" />}
+                          {source.type === 'manual' && <FileText className="h-4 w-4 text-orange-500" />}
+                          {source.type === 'inference' && <Lightbulb className="h-4 w-4 text-yellow-500" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-medium text-sm">{source.name}</div>
+                          {source.description && (
+                            <div className="text-xs text-muted-foreground mt-0.5">{source.description}</div>
+                          )}
+                        </div>
+                        <Badge variant="outline" className="text-xs capitalize shrink-0">
+                          {source.type}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              )}
             </div>
           </div>
         </div>

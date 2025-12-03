@@ -81,6 +81,7 @@ Return your analysis in the following JSON format:
   },
   "insights": ["key actionable insights about this person/entity"],
   "riskFactors": [{"factor": "risk factor name", "severity": "Low/Moderate/High", "description": "explanation"}],
+  "dataSources": [{"type": "file/social/url/manual/inference", "name": "source name", "description": "what was used from this source"}],
   "confidence": 0-100
 }`;
 
@@ -106,7 +107,8 @@ ${request.additionalInfo ? `Additional Context: ${request.additionalInfo}` : ''}
 - Decision-making patterns
 - Emotional intelligence profile
 - Potential risk factors with severity levels
-- Actionable insights`;
+- Actionable insights
+- Data sources used (list each source type: 'file' for uploaded files, 'url' for cited URLs, 'manual' for user-provided info, 'inference' for AI-derived insights)`;
 
   try {
     const response = await ai.models.generateContent({
@@ -251,9 +253,21 @@ ${request.additionalInfo ? `Additional Context: ${request.additionalInfo}` : ''}
                 required: ["factor", "severity", "description"]
               }
             },
+            dataSources: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  type: { type: Type.STRING },
+                  name: { type: Type.STRING },
+                  description: { type: Type.STRING }
+                },
+                required: ["type", "name"]
+              }
+            },
             confidence: { type: Type.NUMBER }
           },
-          required: ["personality", "behavioral", "communication", "valuesAndMotivations", "strengthsAndWeaknesses", "decisionMaking", "emotionalProfile", "hobbies", "demographics", "insights", "riskFactors", "confidence"]
+          required: ["personality", "behavioral", "communication", "valuesAndMotivations", "strengthsAndWeaknesses", "decisionMaking", "emotionalProfile", "hobbies", "demographics", "insights", "riskFactors", "dataSources", "confidence"]
         }
       }
     });
