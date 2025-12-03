@@ -1,8 +1,13 @@
-import OpenAI from 'openai';
+// Using Replit's AI Integrations for Gemini - javascript_gemini_ai_integrations
+import { GoogleGenAI, Type } from "@google/genai";
 import type { SearchRequest, SearchResultData } from '@shared/schema';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+const ai = new GoogleGenAI({
+  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+  httpOptions: {
+    apiVersion: "",
+    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+  },
 });
 
 export async function executeAgentSearch(
@@ -56,20 +61,76 @@ ${request.additionalInfo ? `Additional Information: ${request.additionalInfo}` :
   userPrompt += `\n\nPlease provide a comprehensive psychological and behavioral profile based on the information provided above and typical patterns about this ${request.targetType}.`;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt }
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [
+        { role: "user", parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }
       ],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            personality: {
+              type: Type.OBJECT,
+              properties: {
+                traits: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      trait: { type: Type.STRING },
+                      score: { type: Type.NUMBER },
+                      description: { type: Type.STRING }
+                    },
+                    required: ["trait", "score", "description"]
+                  }
+                },
+                type: { type: Type.STRING },
+                summary: { type: Type.STRING }
+              },
+              required: ["traits", "summary"]
+            },
+            behavioral: {
+              type: Type.OBJECT,
+              properties: {
+                patterns: { type: Type.ARRAY, items: { type: Type.STRING } },
+                socialActivity: { type: Type.STRING },
+                lifestyle: { type: Type.STRING }
+              },
+              required: ["patterns", "socialActivity", "lifestyle"]
+            },
+            hobbies: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  name: { type: Type.STRING },
+                  confidence: { type: Type.NUMBER }
+                },
+                required: ["name", "confidence"]
+              }
+            },
+            demographics: {
+              type: Type.OBJECT,
+              properties: {
+                ageRange: { type: Type.STRING },
+                location: { type: Type.STRING },
+                occupation: { type: Type.STRING }
+              }
+            },
+            insights: { type: Type.ARRAY, items: { type: Type.STRING } },
+            confidence: { type: Type.NUMBER }
+          },
+          required: ["personality", "behavioral", "hobbies", "demographics", "insights", "confidence"]
+        }
+      }
     });
 
-    const responseContent = completion.choices[0]?.message?.content;
+    const responseContent = response.text;
     
     if (!responseContent) {
-      throw new Error('No response from OpenAI');
+      throw new Error('No response from Gemini');
     }
 
     const result = JSON.parse(responseContent);

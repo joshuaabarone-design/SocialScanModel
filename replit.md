@@ -2,7 +2,7 @@
 
 ## Overview
 
-PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses OpenAI's GPT models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
+PsyProfile is an AI-powered web application that performs psychological profiling and behavioral analysis of individuals or entities based on social media data. The application uses Google's Gemini AI models as intelligent agents that analyze targets and generate comprehensive psychological profiles including personality traits, behavioral patterns, hobbies, and demographic insights.
 
 **NEW: Social Media Integration** - Users can now connect their Facebook or LinkedIn accounts to automatically fetch profile data for analysis. The agent can access connected accounts directly instead of requiring manual data entry.
 
@@ -53,7 +53,7 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/storage/status` - Check agent configuration status
 
 **Agent System**: 
-- OpenAI GPT integration for intelligent analysis
+- Gemini AI integration for intelligent analysis (via Replit AI Integrations)
 - Agent instructions stored locally in `data/agent-config.json`
 - **Agent Forge Integration**: Configurations pushed via `POST /api/agent/push`
 - Structured JSON response schema for analysis results enforced via Zod validation
@@ -175,11 +175,12 @@ The application supports OAuth 2.0 authentication for Facebook and LinkedIn. To 
 
 ### Third-Party Services
 
-**OpenAI**:
-- **Purpose**: GPT agent for psychological analysis
-- **Integration**: Official OpenAI Node.js SDK
-- **Configuration**: Requires `OPENAI_API_KEY` environment variable
-- **Usage**: Generates structured psychological profiles based on configurable system prompts
+**Gemini AI (via Replit AI Integrations)**:
+- **Purpose**: AI agent for psychological analysis
+- **Integration**: Google GenAI SDK with Replit AI Integrations
+- **Configuration**: Uses `AI_INTEGRATIONS_GEMINI_BASE_URL` and `AI_INTEGRATIONS_GEMINI_API_KEY` (auto-configured)
+- **Model**: gemini-2.5-flash for fast, efficient analysis
+- **Usage**: Generates structured psychological profiles with JSON schema enforcement
 
 ### Database Infrastructure
 
