@@ -76,10 +76,15 @@ Preferred communication style: Simple, everyday language.
 - **Key Insights**: Actionable insights from the analysis
 
 **Web Research & Data Gathering**:
-- **Automatic Web Scraping**: Searches DuckDuckGo for target information before analysis
+- **Comprehensive Web Scraping**: Multi-category research for thorough analysis
 - Implementation in `server/webScraper.ts` using jsdom for HTML parsing
-- Extracts content from multiple search result pages (configurable limit)
-- Formats web sources for Gemini with source URLs for transparency
+- **Person Categories**: biography, career, personality, quotes, news, opinions, leadership, relationships
+- **Entity Categories**: overview, culture, leadership, news, reputation, strategy, controversy, achievements
+- **Wikipedia Integration**: Uses Wikipedia API for authoritative biographical content
+- Fetches up to 12 sources with 5000 characters per page (8000 for Wikipedia)
+- **Quote Extraction**: Automatically extracts notable quotes from content
+- **News Headlines**: Extracts recent news headlines for context
+- Content organized by category for structured analysis
 - Adds 'web' type entries to data sources with cyan globe icon in UI
 
 **File Upload and URL Processing** (User Uploads):

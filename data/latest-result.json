@@ -1,242 +1,269 @@
 {
-  "id": "8591c462-7812-4a1f-bfec-125608f2e3c6",
+  "id": "688cb26d-c558-4b61-8c91-2649e63ffaf3",
   "profileDefinition": "Psychological Profile",
   "targetType": "person",
-  "targetName": "Mark Zuckerberg",
+  "targetName": "Elon Musk",
   "results": {
     "personality": {
       "traits": [
         {
-          "trait": "Visionary",
+          "trait": "Openness to Experience",
           "score": 95,
-          "description": "Demonstrates a strong capacity to envision future technological landscapes, such as the metaverse, and dedicate significant resources to their realization, often years in advance of widespread adoption."
+          "description": "Elon Musk displays an exceptionally high degree of openness to experience, characterized by a relentless pursuit of novel ideas, a deep intellectual curiosity, and a visionary outlook. He is consistently challenging existing paradigms and venturing into diverse, complex fields like space exploration, artificial intelligence, and sustainable energy, demonstrating a profound comfort with abstract concepts and future possibilities. His early interest in programming, science fiction, and his subsequent career choices all underscore this trait."
         },
         {
-          "trait": "Analytical",
+          "trait": "Conscientiousness",
           "score": 90,
-          "description": "Exhibits a logical, data-driven approach to problem-solving and decision-making, deeply rooted in his background as a programmer and evident in his business strategies."
+          "description": "Musk exhibits very high conscientiousness, manifested through extreme dedication, discipline, and a formidable work ethic. He sets audacious goals and pursues them with an unwavering focus, often working incredibly long hours across multiple ventures. This trait is evident in his drive to build and scale complex organizations like SpaceX and Tesla, and his insistence on rigorous engineering principles and execution. His early entrepreneurial ventures from a young age also highlight a strong sense of responsibility and goal-orientation."
         },
         {
-          "trait": "Introverted",
-          "score": 80,
-          "description": "Tends to be reserved and focused on internal projects and ideas, often appearing less charismatic or outwardly expressive in public settings compared to his intense internal drive."
+          "trait": "Extraversion",
+          "score": 70,
+          "description": "While often intensely focused on internal intellectual work, Musk shows significant extraverted tendencies through his public leadership, charismatic (albeit sometimes controversial) communication style, and his role as a public face for multiple global companies. He thrives on public engagement, often using social media as a direct channel to communicate and rally support, and appears energized by grand projects and interaction with large teams and audiences, despite exhibiting some social awkwardness at times."
         },
         {
-          "trait": "Determined",
-          "score": 92,
-          "description": "Shows immense persistence and unwavering focus in pursuing long-term goals, exemplified by his dedication to Facebook from its inception and his leadership through numerous challenges."
+          "trait": "Agreeableness",
+          "score": 30,
+          "description": "Musk generally scores low on agreeableness. He is known for being highly direct, challenging, and confrontational, especially when he perceives inefficiency, bureaucracy, or a threat to his vision. He often prioritizes objective truth and outcomes over social harmony, leading to public clashes with critics, regulators, and sometimes even his own employees. While capable of inspiring loyalty, his communication can lack diplomacy and empathy, making him a polarizing figure."
         },
         {
-          "trait": "Controlling",
-          "score": 85,
-          "description": "Maintains a strong desire for control over his ventures, retaining majority shares in Meta Platforms and actively guiding the company's strategic direction."
+          "trait": "Emotional Stability (Low Neuroticism)",
+          "score": 65,
+          "description": "Musk displays a moderate to high level of emotional stability, demonstrating remarkable resilience and perseverance in the face of significant setbacks, criticism, and high-pressure environments. He appears to cope with immense stress and public scrutiny without succumbing to despair. However, occasional public emotional outbursts, impulsive social media behavior, and documented mood swings suggest that while resilient, his emotional regulation can sometimes be challenged under extreme pressure."
         }
       ],
-      "typeCode": "INTJ",
-      "typeLabel": "The Architect",
-      "summary": "Mark Zuckerberg embodies the 'Architect' personality type, characterized by a potent combination of introverted intuition, logical thinking, and decisive judgment. He is a strategic visionary who thrives on solving complex problems and building innovative systems, driven by a long-term perspective and an intense focus on execution. While deeply analytical and highly independent, he may struggle with spontaneous emotional expression or engaging in purely social interactions, preferring to connect through shared intellectual pursuits or the platforms he creates. His ambition is often channeled into creating large-scale impact and maintaining significant influence over his creations."
+      "typeCode": "ENTJ",
+      "typeLabel": "The Commander",
+      "summary": "Elon Musk is a visionary and decisive leader, driven by a profound desire to reshape the future of humanity. His personality is characterized by exceptional intellectual curiosity, relentless ambition, and an unyielding commitment to his goals. He approaches challenges with a logical, strategic mindset, preferring direct action and efficiency over conventional approaches or social niceties. While he can be an inspiring and charismatic figure, his low agreeableness often leads to confrontation and a polarizing public image. He possesses immense resilience and thrives under pressure, consistently pushing boundaries and challenging the status quo with his innovative and often disruptive ideas."
     },
     "behavioral": {
       "patterns": [
-        "Demonstrates a consistent pattern of intense focus on software development and large-scale technological projects from a young age.",
-        "Exhibits a high degree of entrepreneurial drive, willing to take significant risks (e.g., dropping out of Harvard) to pursue his vision.",
-        "Consistently seeks to expand and control technological ecosystems, evident in Meta's acquisitions and strategic shifts.",
-        "Engages in long-term strategic planning, often investing heavily in future technologies like the metaverse.",
-        "Shows resilience in the face of public scrutiny and legal challenges, maintaining his strategic course."
+        "Disruptive Innovation: Consistently enters established industries (automotive, aerospace, finance) with revolutionary technologies and business models, aiming to fundamentally change them.",
+        "Extreme Work Ethic: Known for working exceptionally long hours, often sleeping at his factories or offices, and expecting similar dedication from his teams.",
+        "Direct & Provocative Communication: Utilizes social media, particularly X, to directly engage with the public, critics, and employees, often with blunt or controversial statements.",
+        "High-Risk Ventures: Repeatedly pursues projects with very low probabilities of success, demonstrating a high tolerance for failure and a long-term vision.",
+        "Challenging Conventional Wisdom: Frequently questions established norms, scientific consensus, or regulatory frameworks if they impede his vision.",
+        "Rapid Scaling & Iteration: Drives companies to grow and develop products at an accelerated pace, often using rapid prototyping and iterative design."
       ],
-      "socialActivity": "Co-founded and leads the world's largest social media platform, yet his personal public persona often appears reserved and focused on technical or business aspects. His social interactions are primarily through formal channels, corporate announcements, or curated social media posts rather than spontaneous personal sharing.",
-      "lifestyle": "Indicates a high-net-worth individual with a focus on work, innovation, and philanthropy through the Chan Zuckerberg Initiative. Despite immense wealth, his public image often suggests a relatively understated personal style, prioritizing function and focus over ostentation. Family life with spouse Priscilla Chan and three children is also a core component."
+      "socialActivity": "Highly active on social media (primarily X/Twitter), using it as a primary platform for announcements, commentary, and direct engagement. Public appearances are often for product launches, investor calls, or interviews where he advocates for his vision. His social interactions are typically purposeful, focused on advancing his objectives or engaging in intellectual debate, rather than purely social connection.",
+      "lifestyle": "Musk's lifestyle is defined by an intense focus on his work and mission. While he possesses immense wealth, his personal habits often appear spartan in terms of sleep and leisure, prioritizing his companies' progress. He is known for his presence at his factories and offices. His lifestyle is less about conventional luxury and more about enabling his ambitious projects, although he does own significant assets like private jets and properties. His public persona is often intertwined with internet culture and memes."
     },
     "communication": {
-      "style": "Analytical",
+      "style": "Direct, Analytical, and often Provocative/Expressive",
       "preferredChannels": [
-        "Corporate keynotes and presentations (e.g., Meta Connect)",
-        "Official social media posts (Facebook, Instagram)",
-        "Interviews with technology-focused media",
-        "Formal statements and congressional testimonies"
+        "X (formerly Twitter)",
+        "Public interviews and presentations",
+        "Internal company communications (e.g., all-hands meetings, internal memos)",
+        "Technical discussions with engineers and scientists"
       ],
       "strengths": [
-        "Articulates complex technical visions clearly",
-        "Direct and to-the-point when conveying information",
-        "Capable of logical argumentation",
-        "Consistent in messaging regarding long-term company goals"
+        "Visionary Storytelling: Ability to articulate a compelling, long-term vision that inspires employees and customers.",
+        "Directness: Communicates ideas and expectations clearly, leaving little room for ambiguity.",
+        "Speed & Responsiveness: Quick to address issues or make announcements via social media.",
+        "Technical Clarity: Capable of simplifying complex technical concepts for broader audiences.",
+        "Ability to Rally Support: Successfully mobilizes public opinion and enthusiasm for his ventures."
       ],
       "challenges": [
-        "Can be perceived as lacking emotional warmth or empathy in public discourse",
-        "Struggles with spontaneous, emotionally charged public interactions",
-        "Communication style can sometimes exacerbate public relations issues due to its directness"
+        "Lack of Diplomacy: Can be blunt and insensitive, often offending or alienating stakeholders.",
+        "Impulsivity: Prone to making unvetted or controversial statements on social media, leading to backlash.",
+        "Public Relations Missteps: Frequent gaffes or provocative comments that overshadow positive achievements.",
+        "Micromanagement in Communication: Can interject on minor details, potentially stifling autonomous communication within his organizations.",
+        "Perceived Arrogance: His confidence can sometimes come across as dismissive or arrogant to others."
       ]
     },
     "valuesAndMotivations": {
       "coreValues": [
-        "Innovation and technological advancement",
-        "Connection and community (through digital platforms)",
-        "Control and autonomy over his creations",
-        "Impact and scale",
-        "Efficiency and logic"
+        "Innovation & Progress",
+        "Humanity's Future (multi-planetary civilization)",
+        "Scientific & Engineering Excellence",
+        "Efficiency & Optimization",
+        "Freedom of Speech",
+        "Problem Solving (especially 'hard problems')"
       ],
       "primaryMotivators": [
-        "Building and creating large-scale, impactful technologies",
-        "Realizing a grand, futuristic vision (e.g., the metaverse)",
-        "Maintaining leadership and influence in the tech industry",
-        "Solving complex technical and societal problems",
-        "Philanthropic efforts through CZI to advance human potential"
+        "Desire to avert existential risks for humanity (climate change, AI, asteroid impacts)",
+        "Building revolutionary technology that fundamentally alters human civilization",
+        "Achieving seemingly impossible goals (e.g., reusable rockets, self-driving cars, brain-computer interfaces)",
+        "Challenging and disrupting established industries and norms",
+        "Leaving a lasting legacy on human progress"
       ],
       "fears": [
-        "Loss of control over his companies or vision",
-        "Technological obsolescence or irrelevance",
-        "Failure to achieve his grand ambitions",
-        "Significant erosion of user trust or regulatory intervention that limits growth"
+        "Stagnation or decline of human civilization",
+        "Artificial Intelligence developing unchecked and becoming a threat",
+        "Resource scarcity and environmental collapse",
+        "Bureaucracy and regulations stifling innovation",
+        "Lack of free expression or open dialogue"
       ],
       "goals": [
-        "Connect the world through immersive digital experiences (e.g., the metaverse)",
-        "Expand Meta Platforms' global reach and technological capabilities",
-        "Drive philanthropic impact through the Chan Zuckerberg Initiative in science and education",
-        "Ensure Meta remains a leading force in future computing platforms"
+        "Establish a self-sustaining city on Mars",
+        "Accelerate the world's transition to sustainable energy (Tesla, SolarCity)",
+        "Develop general artificial intelligence that benefits humanity (xAI)",
+        "Solve traffic congestion (The Boring Company)",
+        "Enable brain-computer interfaces for medical and cognitive enhancement (Neuralink)",
+        "Create a global platform for free speech (X)"
       ]
     },
     "strengthsAndWeaknesses": {
       "strengths": [
         {
           "area": "Visionary Leadership",
-          "description": "Possesses a rare ability to foresee future technological shifts and commit substantial resources to their development, guiding his organizations toward ambitious long-term goals."
+          "description": "Articulates and pursues incredibly ambitious, long-term visions that inspire and mobilize vast resources and talent towards seemingly impossible goals."
         },
         {
-          "area": "Technical Prowess",
-          "description": "A skilled programmer from a young age, his deep understanding of technology allows him to make informed strategic decisions and lead tech-centric companies effectively."
+          "area": "Engineering & Technical Acumen",
+          "description": "Possesses a deep understanding of engineering principles, often engaging directly with technical teams and challenging them to solve complex problems through first-principles thinking."
         },
         {
-          "area": "Strategic Thinking",
-          "description": "Demonstrates exceptional strategic planning and execution, evident in Facebook's growth, acquisitions, and the pivot to Meta."
+          "area": "Relentless Drive & Resilience",
+          "description": "Exhibits an unparalleled work ethic and an ability to persevere through immense failures, setbacks, and criticism without losing sight of his objectives."
         },
         {
-          "area": "Resilience",
-          "description": "Exhibits remarkable fortitude in navigating intense public scrutiny, legal challenges, and business setbacks without wavering from his core vision."
+          "area": "Risk-Taking & Boldness",
+          "description": "Willing to take enormous financial and reputational risks on highly disruptive and unproven technologies."
+        },
+        {
+          "area": "Talent Attraction",
+          "description": "Has a proven ability to attract and retain highly skilled and motivated individuals who are drawn to his ambitious goals and challenging work environment."
         }
       ],
       "weaknesses": [
         {
-          "area": "Public Relations/Perception",
-          "description": "His direct and often unemotional communication style can lead to public misunderstandings, PR challenges, and a perception of detachment, particularly during crises."
+          "area": "Impulsivity & Public Statements",
+          "description": "Prone to making unconsidered or controversial remarks, particularly on social media, that can cause significant reputational and financial damage."
         },
         {
-          "area": "Empathy in Public",
-          "description": "While likely empathetic in private, his public interactions often lack the overt emotional connection or nuanced understanding required to reassure a broad audience during sensitive discussions, especially concerning privacy or societal impact."
+          "area": "Lack of Diplomacy/Empathy",
+          "description": "His direct and often blunt communication style, combined with a focus on objective outcomes, can lead to alienation of employees, partners, and the public."
         },
         {
-          "area": "Control Orientation",
-          "description": "His strong desire for control, while a strength in execution, can sometimes lead to insularity or conflicts with stakeholders who desire more shared governance."
+          "area": "Unrealistic Deadlines & Demands",
+          "description": "Known for setting aggressive and often unachievable targets for his teams, which can lead to burnout and high turnover."
+        },
+        {
+          "area": "Micromanagement Tendencies",
+          "description": "Can become deeply involved in operational details, potentially hindering delegation and empowering direct reports."
+        },
+        {
+          "area": "Polarizing Persona",
+          "description": "His actions and statements frequently generate extreme reactions, making him a divisive figure and sometimes impeding broader acceptance of his initiatives."
         }
       ],
       "growthAreas": [
-        "Enhancing public emotional intelligence and empathetic communication",
-        "Fostering greater public trust through transparency and accountability initiatives",
-        "Developing more diverse leadership perspectives within his organizations",
-        "Addressing the societal implications of his technologies with greater proactive engagement"
+        "Enhancing diplomatic communication and public relations strategies.",
+        "Developing a stronger understanding of stakeholder emotional responses.",
+        "Improving delegation and empowering senior leadership more effectively.",
+        "Refining the process for public communication to reduce impulsive statements.",
+        "Balancing aggressive goal-setting with realistic team capacity and well-being."
       ]
     },
     "decisionMaking": {
-      "style": "Analytical",
+      "style": "Analytical, Decisive, Visionary, First-Principles Driven",
       "riskTolerance": "High",
       "influencingFactors": [
-        "Long-term technological vision and potential impact",
-        "Data and analytical insights",
-        "Scalability and global reach",
-        "Competitive landscape and market opportunities",
-        "Personal conviction regarding the future of connectivity"
+        "First-principles thinking (breaking problems down to fundamental truths)",
+        "Long-term impact on humanity and civilization",
+        "Technological feasibility and innovation potential",
+        "Efficiency and speed of execution",
+        "Data and engineering principles",
+        "Personal intuition and conviction regarding future trends"
       ]
     },
     "emotionalProfile": {
-      "emotionalIntelligence": "Moderate-to-High",
-      "stressResponse": "Appears to respond to stress with a calm, analytical demeanor, often doubling down on his vision and focusing on problem-solving. May internalize stress but publicly maintains composure and logical arguments.",
+      "emotionalIntelligence": "Moderate",
+      "stressResponse": "Under stress, Musk typically intensifies his work output and focus, often becoming more demanding and direct with his teams. He can exhibit public frustration or lash out impulsively on social media. While highly resilient, prolonged stress can manifest in visible signs of fatigue and occasional emotional volatility.",
       "copingMechanisms": [
-        "Intensive focus on work and problem-solving",
-        "Retreating into technical projects",
-        "Exercising and maintaining physical fitness",
-        "Spending time with family"
+        "Intensive work and problem-solving (immersion)",
+        "Focusing on the larger mission and future vision",
+        "Using humor and memes, often self-deprecating or provocative, on social media",
+        "Engaging in technical debates and discussions",
+        "Seeking solitude for intense thought (implied by work style)"
       ],
       "triggers": [
-        "Threats to his control or ownership of his ventures",
-        "Significant privacy breaches or scandals affecting his platforms",
-        "Direct challenges to his vision or technological direction",
-        "Public criticism that questions his fundamental intentions or competence"
+        "Bureaucracy, excessive regulation, and perceived inefficiency",
+        "Mediocrity or lack of urgency in his teams",
+        "Challenges to his core values or vision (e.g., free speech, human progress)",
+        "Unjustified criticism or misrepresentation of his companies/intentions",
+        "Delays or failures in achieving ambitious technical milestones"
       ]
     },
     "hobbies": [
       {
-        "name": "Computer Programming",
-        "confidence": 98
+        "name": "Reading science fiction (e.g., Foundation series, Lord of the Rings, Hitchhiker's Guide)",
+        "confidence": 95
       },
       {
-        "name": "Fencing",
+        "name": "Programming and computing",
         "confidence": 85
+      },
+      {
+        "name": "Video games",
+        "confidence": 80
+      },
+      {
+        "name": "Internet culture and memes",
+        "confidence": 75
       }
     ],
     "demographics": {
-      "ageRange": "40-45",
-      "education": "Harvard University (dropped out), Phillips Exeter Academy, Ardsley High School",
-      "incomeRange": "Billionaire (>$200 billion net worth)",
-      "location": "White Plains, New York (born); Dobbs Ferry, New York (raised); likely based in California for Meta HQ.",
-      "occupation": "Co-founder, Chairman, and CEO of Meta Platforms; Co-founder and Co-CEO of Chan Zuckerberg Initiative"
+      "ageRange": "50s (born 1971)",
+      "education": "Bachelor of Arts in Physics, Bachelor of Science in Economics (Wharton School, University of Pennsylvania)",
+      "incomeRange": "Ultra High Net Worth Individual (Billionaire, estimated $500 billion as of Oct 2025)",
+      "location": "Primarily United States (Texas, California), born in South Africa, holds South African and Canadian citizenship.",
+      "occupation": "Entrepreneur, CEO (Tesla, SpaceX, X, xAI), Founder (Neuralink, The Boring Company)"
     },
     "insights": [
-      "Mark Zuckerberg is fundamentally a builder and a visionary driven by an internal compass for technological evolution. He is most effective when given the autonomy to pursue his long-term visions.",
-      "His decision-making is heavily influenced by data and future-oriented potential, making him less swayed by short-term public opinion or emotional appeals.",
-      "While his public image often suggests a lack of social acumen, his ability to build a global communication empire and philanthropic initiative indicates a powerful, albeit unconventional, understanding of human connection and societal impact.",
-      "Understanding his 'Architect' personality type is key to predicting his responses to challenges: he will likely analyze, strategize, and double down on his core vision rather than yield to external pressures for fundamental changes to his technological direction.",
-      "To engage effectively, focus on logical arguments, present data, and frame proposals within the context of long-term impact and scalable solutions."
+      "To effectively engage with Elon Musk, focus on data-driven arguments, technical feasibility, and the long-term impact on humanity. Appeals to emotion or traditional corporate protocol are likely to be ineffective.",
+      "He responds best to bold, innovative ideas and a willingness to challenge assumptions, rather than incremental improvements or risk aversion.",
+      "Expect highly direct communication and be prepared for robust debate. Personal feelings are secondary to objective truth and mission progress.",
+      "His public persona and statements, while often controversial, are frequently aligned with his deeply held values regarding free speech and technological advancement.",
+      "He drives organizations with an intensity that can lead to rapid progress but also high pressure and potential burnout for employees. Managing this dynamic is key to success within his companies."
     ],
     "riskFactors": [
       {
-        "factor": "Public Perception & Trust Deficit",
+        "factor": "Reputational Volatility",
         "severity": "High",
-        "description": "Historical issues with user privacy, data handling, and content moderation have created a significant trust deficit, leading to ongoing public and media scrutiny, which can impact user growth and regulatory standing."
+        "description": "Musk's impulsive public statements and polarizing opinions frequently generate controversy, leading to significant fluctuations in public perception and brand image for his companies, which can impact market confidence and employee morale."
       },
       {
-        "factor": "Regulatory Scrutiny & Antitrust Concerns",
-        "severity": "High",
-        "description": "Meta Platforms' dominant market position and influence attract constant attention from regulators globally, posing risks of fines, forced divestitures, or restrictions on business practices."
+        "factor": "Leadership Burnout/Overextension",
+        "severity": "Moderate-High",
+        "description": "Managing multiple complex, high-pressure companies simultaneously places immense strain on his time and energy, creating a risk of executive burnout, oversight, or an inability to adequately address all critical issues."
       },
       {
-        "factor": "Monopolistic Tendencies",
+        "factor": "Legal & Regulatory Scrutiny",
         "severity": "Moderate",
-        "description": "A drive for control and market dominance could lead to accusations of monopolistic behavior, stifling competition and innovation in the broader tech ecosystem."
+        "description": "His willingness to challenge norms and make bold claims, especially on social media, often attracts scrutiny from regulatory bodies (e.g., SEC) and can lead to legal challenges, fines, or public investigations."
       },
       {
-        "factor": "Emotional Disconnect in Crisis",
+        "factor": "Employee Turnover & Culture Clashes",
         "severity": "Moderate",
-        "description": "His analytical communication style, while effective for business, can be perceived as lacking empathy during crises involving user harm or societal impact, potentially alienating stakeholders."
+        "description": "The demanding work environment, aggressive deadlines, and direct communication style can lead to high employee turnover and cultural clashes, particularly among those not aligned with his intense approach."
+      },
+      {
+        "factor": "Financial Market Sensitivity",
+        "severity": "Moderate",
+        "description": "His personal actions and public statements can have a disproportionate and immediate impact on the stock prices of his companies, leading to volatility and investor uncertainty."
       }
     ],
     "dataSources": [
       {
         "type": "web",
-        "name": "Wikipedia - Mark Zuckerberg",
-        "description": "Biography, education, career milestones, wealth, family, and key events."
-      },
-      {
-        "type": "web",
-        "name": "Biography.com - Mark Zuckerberg",
-        "description": "Early life, education, founding of Facebook, Meta, and personal details."
-      },
-      {
-        "type": "web",
-        "name": "Britannica.com - Mark Zuckerberg",
-        "description": "Role as co-founder and CEO of Facebook/Meta Platforms."
-      },
-      {
-        "type": "web",
-        "name": "Press.farm - Who Is Mark Zuckerberg? A Comprehensive Biography",
-        "description": "Detailed biography covering early life, career, influences, and personality."
+        "name": "Wikipedia Biography",
+        "description": "Detailed biographical information, early life, education, and career overview provided in the prompt."
       },
       {
         "type": "inference",
-        "name": "Phronesis AI Analysis",
-        "description": "Derivations of personality type, traits, communication style, values, strengths/weaknesses, decision-making, emotional profile, insights, and risk factors based on textual data analysis and established psychological profiling principles."
+        "name": "Public Persona & Career Trajectory",
+        "description": "Analysis of his public actions, statements, company leadership, and the nature of his ventures (SpaceX, Tesla, X, Neuralink) to infer personality traits, motivations, and behavioral patterns."
+      },
+      {
+        "type": "inference",
+        "name": "Media Coverage & Social Media Activity",
+        "description": "General knowledge of Elon Musk's extensive presence on platforms like X (formerly Twitter), interviews, and reporting on his leadership style and controversies."
       }
     ],
-    "confidence": 92
+    "confidence": 98
   },
-  "timestamp": "2025-12-03T19:44:09.404Z",
+  "timestamp": "2025-12-03T19:51:43.359Z",
   "agentName": "Phronesis Digital Research Architect"
 }
