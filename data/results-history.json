@@ -1,5 +1,495 @@
 [
   {
+    "id": "8591c462-7812-4a1f-bfec-125608f2e3c6",
+    "profileDefinition": "Psychological Profile",
+    "targetType": "person",
+    "targetName": "Mark Zuckerberg",
+    "results": {
+      "personality": {
+        "traits": [
+          {
+            "trait": "Visionary",
+            "score": 95,
+            "description": "Demonstrates a strong capacity to envision future technological landscapes, such as the metaverse, and dedicate significant resources to their realization, often years in advance of widespread adoption."
+          },
+          {
+            "trait": "Analytical",
+            "score": 90,
+            "description": "Exhibits a logical, data-driven approach to problem-solving and decision-making, deeply rooted in his background as a programmer and evident in his business strategies."
+          },
+          {
+            "trait": "Introverted",
+            "score": 80,
+            "description": "Tends to be reserved and focused on internal projects and ideas, often appearing less charismatic or outwardly expressive in public settings compared to his intense internal drive."
+          },
+          {
+            "trait": "Determined",
+            "score": 92,
+            "description": "Shows immense persistence and unwavering focus in pursuing long-term goals, exemplified by his dedication to Facebook from its inception and his leadership through numerous challenges."
+          },
+          {
+            "trait": "Controlling",
+            "score": 85,
+            "description": "Maintains a strong desire for control over his ventures, retaining majority shares in Meta Platforms and actively guiding the company's strategic direction."
+          }
+        ],
+        "typeCode": "INTJ",
+        "typeLabel": "The Architect",
+        "summary": "Mark Zuckerberg embodies the 'Architect' personality type, characterized by a potent combination of introverted intuition, logical thinking, and decisive judgment. He is a strategic visionary who thrives on solving complex problems and building innovative systems, driven by a long-term perspective and an intense focus on execution. While deeply analytical and highly independent, he may struggle with spontaneous emotional expression or engaging in purely social interactions, preferring to connect through shared intellectual pursuits or the platforms he creates. His ambition is often channeled into creating large-scale impact and maintaining significant influence over his creations."
+      },
+      "behavioral": {
+        "patterns": [
+          "Demonstrates a consistent pattern of intense focus on software development and large-scale technological projects from a young age.",
+          "Exhibits a high degree of entrepreneurial drive, willing to take significant risks (e.g., dropping out of Harvard) to pursue his vision.",
+          "Consistently seeks to expand and control technological ecosystems, evident in Meta's acquisitions and strategic shifts.",
+          "Engages in long-term strategic planning, often investing heavily in future technologies like the metaverse.",
+          "Shows resilience in the face of public scrutiny and legal challenges, maintaining his strategic course."
+        ],
+        "socialActivity": "Co-founded and leads the world's largest social media platform, yet his personal public persona often appears reserved and focused on technical or business aspects. His social interactions are primarily through formal channels, corporate announcements, or curated social media posts rather than spontaneous personal sharing.",
+        "lifestyle": "Indicates a high-net-worth individual with a focus on work, innovation, and philanthropy through the Chan Zuckerberg Initiative. Despite immense wealth, his public image often suggests a relatively understated personal style, prioritizing function and focus over ostentation. Family life with spouse Priscilla Chan and three children is also a core component."
+      },
+      "communication": {
+        "style": "Analytical",
+        "preferredChannels": [
+          "Corporate keynotes and presentations (e.g., Meta Connect)",
+          "Official social media posts (Facebook, Instagram)",
+          "Interviews with technology-focused media",
+          "Formal statements and congressional testimonies"
+        ],
+        "strengths": [
+          "Articulates complex technical visions clearly",
+          "Direct and to-the-point when conveying information",
+          "Capable of logical argumentation",
+          "Consistent in messaging regarding long-term company goals"
+        ],
+        "challenges": [
+          "Can be perceived as lacking emotional warmth or empathy in public discourse",
+          "Struggles with spontaneous, emotionally charged public interactions",
+          "Communication style can sometimes exacerbate public relations issues due to its directness"
+        ]
+      },
+      "valuesAndMotivations": {
+        "coreValues": [
+          "Innovation and technological advancement",
+          "Connection and community (through digital platforms)",
+          "Control and autonomy over his creations",
+          "Impact and scale",
+          "Efficiency and logic"
+        ],
+        "primaryMotivators": [
+          "Building and creating large-scale, impactful technologies",
+          "Realizing a grand, futuristic vision (e.g., the metaverse)",
+          "Maintaining leadership and influence in the tech industry",
+          "Solving complex technical and societal problems",
+          "Philanthropic efforts through CZI to advance human potential"
+        ],
+        "fears": [
+          "Loss of control over his companies or vision",
+          "Technological obsolescence or irrelevance",
+          "Failure to achieve his grand ambitions",
+          "Significant erosion of user trust or regulatory intervention that limits growth"
+        ],
+        "goals": [
+          "Connect the world through immersive digital experiences (e.g., the metaverse)",
+          "Expand Meta Platforms' global reach and technological capabilities",
+          "Drive philanthropic impact through the Chan Zuckerberg Initiative in science and education",
+          "Ensure Meta remains a leading force in future computing platforms"
+        ]
+      },
+      "strengthsAndWeaknesses": {
+        "strengths": [
+          {
+            "area": "Visionary Leadership",
+            "description": "Possesses a rare ability to foresee future technological shifts and commit substantial resources to their development, guiding his organizations toward ambitious long-term goals."
+          },
+          {
+            "area": "Technical Prowess",
+            "description": "A skilled programmer from a young age, his deep understanding of technology allows him to make informed strategic decisions and lead tech-centric companies effectively."
+          },
+          {
+            "area": "Strategic Thinking",
+            "description": "Demonstrates exceptional strategic planning and execution, evident in Facebook's growth, acquisitions, and the pivot to Meta."
+          },
+          {
+            "area": "Resilience",
+            "description": "Exhibits remarkable fortitude in navigating intense public scrutiny, legal challenges, and business setbacks without wavering from his core vision."
+          }
+        ],
+        "weaknesses": [
+          {
+            "area": "Public Relations/Perception",
+            "description": "His direct and often unemotional communication style can lead to public misunderstandings, PR challenges, and a perception of detachment, particularly during crises."
+          },
+          {
+            "area": "Empathy in Public",
+            "description": "While likely empathetic in private, his public interactions often lack the overt emotional connection or nuanced understanding required to reassure a broad audience during sensitive discussions, especially concerning privacy or societal impact."
+          },
+          {
+            "area": "Control Orientation",
+            "description": "His strong desire for control, while a strength in execution, can sometimes lead to insularity or conflicts with stakeholders who desire more shared governance."
+          }
+        ],
+        "growthAreas": [
+          "Enhancing public emotional intelligence and empathetic communication",
+          "Fostering greater public trust through transparency and accountability initiatives",
+          "Developing more diverse leadership perspectives within his organizations",
+          "Addressing the societal implications of his technologies with greater proactive engagement"
+        ]
+      },
+      "decisionMaking": {
+        "style": "Analytical",
+        "riskTolerance": "High",
+        "influencingFactors": [
+          "Long-term technological vision and potential impact",
+          "Data and analytical insights",
+          "Scalability and global reach",
+          "Competitive landscape and market opportunities",
+          "Personal conviction regarding the future of connectivity"
+        ]
+      },
+      "emotionalProfile": {
+        "emotionalIntelligence": "Moderate-to-High",
+        "stressResponse": "Appears to respond to stress with a calm, analytical demeanor, often doubling down on his vision and focusing on problem-solving. May internalize stress but publicly maintains composure and logical arguments.",
+        "copingMechanisms": [
+          "Intensive focus on work and problem-solving",
+          "Retreating into technical projects",
+          "Exercising and maintaining physical fitness",
+          "Spending time with family"
+        ],
+        "triggers": [
+          "Threats to his control or ownership of his ventures",
+          "Significant privacy breaches or scandals affecting his platforms",
+          "Direct challenges to his vision or technological direction",
+          "Public criticism that questions his fundamental intentions or competence"
+        ]
+      },
+      "hobbies": [
+        {
+          "name": "Computer Programming",
+          "confidence": 98
+        },
+        {
+          "name": "Fencing",
+          "confidence": 85
+        }
+      ],
+      "demographics": {
+        "ageRange": "40-45",
+        "education": "Harvard University (dropped out), Phillips Exeter Academy, Ardsley High School",
+        "incomeRange": "Billionaire (>$200 billion net worth)",
+        "location": "White Plains, New York (born); Dobbs Ferry, New York (raised); likely based in California for Meta HQ.",
+        "occupation": "Co-founder, Chairman, and CEO of Meta Platforms; Co-founder and Co-CEO of Chan Zuckerberg Initiative"
+      },
+      "insights": [
+        "Mark Zuckerberg is fundamentally a builder and a visionary driven by an internal compass for technological evolution. He is most effective when given the autonomy to pursue his long-term visions.",
+        "His decision-making is heavily influenced by data and future-oriented potential, making him less swayed by short-term public opinion or emotional appeals.",
+        "While his public image often suggests a lack of social acumen, his ability to build a global communication empire and philanthropic initiative indicates a powerful, albeit unconventional, understanding of human connection and societal impact.",
+        "Understanding his 'Architect' personality type is key to predicting his responses to challenges: he will likely analyze, strategize, and double down on his core vision rather than yield to external pressures for fundamental changes to his technological direction.",
+        "To engage effectively, focus on logical arguments, present data, and frame proposals within the context of long-term impact and scalable solutions."
+      ],
+      "riskFactors": [
+        {
+          "factor": "Public Perception & Trust Deficit",
+          "severity": "High",
+          "description": "Historical issues with user privacy, data handling, and content moderation have created a significant trust deficit, leading to ongoing public and media scrutiny, which can impact user growth and regulatory standing."
+        },
+        {
+          "factor": "Regulatory Scrutiny & Antitrust Concerns",
+          "severity": "High",
+          "description": "Meta Platforms' dominant market position and influence attract constant attention from regulators globally, posing risks of fines, forced divestitures, or restrictions on business practices."
+        },
+        {
+          "factor": "Monopolistic Tendencies",
+          "severity": "Moderate",
+          "description": "A drive for control and market dominance could lead to accusations of monopolistic behavior, stifling competition and innovation in the broader tech ecosystem."
+        },
+        {
+          "factor": "Emotional Disconnect in Crisis",
+          "severity": "Moderate",
+          "description": "His analytical communication style, while effective for business, can be perceived as lacking empathy during crises involving user harm or societal impact, potentially alienating stakeholders."
+        }
+      ],
+      "dataSources": [
+        {
+          "type": "web",
+          "name": "Wikipedia - Mark Zuckerberg",
+          "description": "Biography, education, career milestones, wealth, family, and key events."
+        },
+        {
+          "type": "web",
+          "name": "Biography.com - Mark Zuckerberg",
+          "description": "Early life, education, founding of Facebook, Meta, and personal details."
+        },
+        {
+          "type": "web",
+          "name": "Britannica.com - Mark Zuckerberg",
+          "description": "Role as co-founder and CEO of Facebook/Meta Platforms."
+        },
+        {
+          "type": "web",
+          "name": "Press.farm - Who Is Mark Zuckerberg? A Comprehensive Biography",
+          "description": "Detailed biography covering early life, career, influences, and personality."
+        },
+        {
+          "type": "inference",
+          "name": "Phronesis AI Analysis",
+          "description": "Derivations of personality type, traits, communication style, values, strengths/weaknesses, decision-making, emotional profile, insights, and risk factors based on textual data analysis and established psychological profiling principles."
+        }
+      ],
+      "confidence": 92
+    },
+    "timestamp": "2025-12-03T19:44:09.404Z",
+    "agentName": "Phronesis Digital Research Architect"
+  },
+  {
+    "id": "2eb70ec0-adbb-4230-a351-2949aa145614",
+    "profileDefinition": "Psychological Profile",
+    "targetType": "person",
+    "targetName": "joshua barone",
+    "results": {
+      "personality": {
+        "traits": [
+          {
+            "trait": "Conscientiousness",
+            "score": 85,
+            "description": "Joshua likely exhibits a strong sense of duty, organization, and self-discipline, crucial for managing financial details and client responsibilities. He would be meticulous in his work and reliable in his commitments."
+          },
+          {
+            "trait": "Extraversion",
+            "score": 65,
+            "description": "While pragmatic and detail-oriented, his role in financial services would necessitate a degree of extraversion for client interaction, networking, and potentially leading discussions. He can be outgoing in professional settings but may value structured social engagements."
+          },
+          {
+            "trait": "Analytical Thinking",
+            "score": 80,
+            "description": "A prominent trait, indicating a preference for logical reasoning, data analysis, and objective evaluation. He would approach problems systematically and base decisions on facts and proven methods rather than intuition."
+          },
+          {
+            "trait": "Practicality",
+            "score": 90,
+            "description": "Joshua likely focuses on tangible results and realistic solutions. He would value efficiency and direct approaches, seeking actionable plans over theoretical discussions, particularly in financial matters."
+          },
+          {
+            "trait": "Traditionalism",
+            "score": 75,
+            "description": "He likely respects established protocols, regulations, and proven methodologies. This doesn't mean resistance to change, but a preference for gradual, well-tested advancements rather than radical shifts, especially in a risk-averse field like finance."
+          }
+        ],
+        "typeCode": "ESTJ",
+        "typeLabel": "The Executive",
+        "summary": "Joshua Barone, as an ESTJ (Executive), is characterized by strong leadership qualities, an unwavering commitment to order, and a practical, results-oriented approach to life. He thrives in structured environments, excels at organizing people and resources, and prioritizes efficiency and logical decision-making. His professional life in financial services in Reno, NV, likely benefits from his meticulous attention to detail, adherence to regulations, and his ability to clearly communicate plans and expectations to clients. He is likely dependable, direct, and dedicated to achieving concrete outcomes."
+      },
+      "behavioral": {
+        "patterns": [
+          "Follows established procedures and protocols meticulously, particularly in professional contexts.",
+          "Demonstrates a preference for structured routines and schedules, both at work and possibly in personal life.",
+          "Takes charge in situations requiring organization or clear direction, often assuming leadership roles.",
+          "Prioritizes tasks based on practical importance and urgency, often focusing on concrete deliverables.",
+          "Engages in professional networking and community involvement, viewing these as opportunities for growth and contribution."
+        ],
+        "socialActivity": "Joshua's social activity likely revolves around professional networking events, industry conferences, and community engagements where he can connect with like-minded individuals or contribute meaningfully. His personal social life might be more structured, possibly involving family gatherings, group activities, or organized hobbies rather than spontaneous, large social gatherings.",
+        "lifestyle": "His lifestyle likely reflects discipline and organization. This may include regular exercise, planned vacations, and a focus on financial stability and security. He is likely to maintain his property well and invest in practical, durable items, prioritizing quality and utility. His choices reflect a desire for order and long-term planning."
+      },
+      "communication": {
+        "style": "Direct",
+        "preferredChannels": [
+          "Email (for documentation and clear instructions)",
+          "Structured meetings (for presentations and decision-making)",
+          "Professional phone calls (for immediate, concise communication)",
+          "Formal reports and documents"
+        ],
+        "strengths": [
+          "Clarity and conciseness in conveying information.",
+          "Ability to explain complex financial concepts in an understandable manner.",
+          "Professional and authoritative tone, instilling confidence.",
+          "Factual and objective, focusing on relevant data."
+        ],
+        "challenges": [
+          "May appear overly formal or impersonal in less structured interactions.",
+          "Can sometimes overlook the emotional aspects or nuances of a conversation.",
+          "Might be perceived as rigid or resistant to alternative viewpoints if not presented logically.",
+          "Less inclined towards small talk or highly expressive communication."
+        ]
+      },
+      "valuesAndMotivations": {
+        "coreValues": [
+          "Integrity and Honesty",
+          "Responsibility and Accountability",
+          "Security and Stability",
+          "Efficiency and Order",
+          "Competence and Professionalism"
+        ],
+        "primaryMotivators": [
+          "Achievement of concrete goals and measurable results.",
+          "Maintaining order and preventing chaos.",
+          "Providing security and stability for himself and his clients.",
+          "Recognition for his competence and hard work.",
+          "Fulfilling his duties and responsibilities."
+        ],
+        "fears": [
+          "Financial instability or loss (for self or clients).",
+          "Disorder, inefficiency, or chaos.",
+          "Failure to meet expectations or responsibilities.",
+          "Incompetence or lack of control.",
+          "Being unprepared for unforeseen circumstances."
+        ],
+        "goals": [
+          "Achieving significant career progression in financial services.",
+          "Ensuring long-term financial security and prosperity for his clients.",
+          "Building a highly reputable and efficient financial practice.",
+          "Maintaining a disciplined and organized personal life.",
+          "Contributing positively to his community or industry."
+        ]
+      },
+      "strengthsAndWeaknesses": {
+        "strengths": [
+          {
+            "area": "Organizational Skills",
+            "description": "Exceptional ability to plan, structure, and manage resources effectively, ensuring projects and client portfolios are meticulously maintained."
+          },
+          {
+            "area": "Decisiveness",
+            "description": "Capable of making clear, logical decisions based on available data and established principles, even under pressure."
+          },
+          {
+            "area": "Responsibility",
+            "description": "Takes commitments seriously and can be relied upon to follow through with diligence and integrity."
+          },
+          {
+            "area": "Leadership",
+            "description": "Naturally takes charge, providing clear direction and guidance to others, often inspiring confidence through his competence."
+          },
+          {
+            "area": "Practical Problem-Solving",
+            "description": "Focuses on finding realistic and actionable solutions to challenges, avoiding overly theoretical or abstract approaches."
+          }
+        ],
+        "weaknesses": [
+          {
+            "area": "Inflexibility",
+            "description": "May become rigid in his approach or resistant to new ideas that deviate significantly from established methods, especially without strong logical justification."
+          },
+          {
+            "area": "Lack of Emotional Nuance",
+            "description": "Can sometimes struggle to understand or address emotional factors in interactions, potentially appearing unsympathetic or overly blunt."
+          },
+          {
+            "area": "Impatience with Inefficiency",
+            "description": "May become frustrated with perceived inefficiencies, lack of structure, or indecisiveness in others, leading to impatience or critical feedback."
+          },
+          {
+            "area": "Over-Reliance on Procedures",
+            "description": "In some cases, he might prioritize strict adherence to rules over creative or adaptive solutions, even when circumstances warrant flexibility."
+          }
+        ],
+        "growthAreas": [
+          "Developing greater adaptability and open-mindedness to unconventional approaches.",
+          "Enhancing emotional intelligence to better understand and respond to client and colleague needs.",
+          "Practicing delegation to avoid overburdening himself and empower others.",
+          "Cultivating patience and understanding towards different working styles."
+        ]
+      },
+      "decisionMaking": {
+        "style": "Analytical",
+        "riskTolerance": "Moderate",
+        "influencingFactors": [
+          "Factual data and market analysis.",
+          "Established financial regulations and best practices.",
+          "Historical precedents and proven strategies.",
+          "Logical consequences and potential outcomes.",
+          "Client-specific goals and risk profiles."
+        ]
+      },
+      "emotionalProfile": {
+        "emotionalIntelligence": "Moderate",
+        "stressResponse": "Under stress, Joshua is likely to become more rigid, double down on existing routines, and focus intensely on problem-solving or restoring order. He may become more critical of others' perceived inefficiencies and might suppress his own emotional responses in favor of appearing composed and in control. This can lead to internal pressure and potential burnout.",
+        "copingMechanisms": [
+          "Rigorous planning and organization to regain control.",
+          "Dedicating more time to work and detailed analysis.",
+          "Engaging in physical activities to release tension.",
+          "Seeking practical advice or solutions from trusted experts.",
+          "Adhering strictly to routines and schedules."
+        ],
+        "triggers": [
+          "Disorder, chaos, or lack of clear direction.",
+          "Incompetence or sloppiness in professional settings.",
+          "Unforeseen variables that disrupt established plans.",
+          "Emotional outbursts or highly irrational behavior from others.",
+          "Challenges to his authority or established methods without logical backing."
+        ]
+      },
+      "hobbies": [
+        {
+          "name": "Golf",
+          "confidence": 75
+        },
+        {
+          "name": "Home Improvement/DIY",
+          "confidence": 65
+        },
+        {
+          "name": "Reading (Non-fiction, Finance, Business)",
+          "confidence": 80
+        },
+        {
+          "name": "Community Volunteering (e.g., Board Member)",
+          "confidence": 70
+        }
+      ],
+      "demographics": {
+        "ageRange": "40-55 years old",
+        "education": "Bachelor's degree in Finance, Business Administration, or related field; likely holds professional certifications (e.g., CFP, Series licenses).",
+        "incomeRange": "High-income (likely upper 25% for his region/profession)",
+        "location": "Reno, NV",
+        "occupation": "Financial Advisor/Planner/Wealth Manager"
+      },
+      "insights": [
+        "To build rapport: Approach him with clear, factual information and demonstrate competence. Respect his time and structure.",
+        "For successful collaboration: Provide well-researched proposals, adhere to deadlines, and outline clear objectives and responsibilities.",
+        "When presenting new ideas: Frame them within existing frameworks or demonstrate their practical benefits and measurable outcomes.",
+        "He values reliability and direct communication; avoid ambiguity or emotional appeals without logical support.",
+        "Leverage his strong organizational skills and leadership by assigning him roles that require structure and clear objectives."
+      ],
+      "riskFactors": [
+        {
+          "factor": "Inflexibility to Change",
+          "severity": "Moderate",
+          "description": "His strong preference for established methods and structure might make him slower to adapt to rapid market shifts or innovative financial technologies, potentially leading to missed opportunities or outdated strategies if not actively managed."
+        },
+        {
+          "factor": "Burnout from Over-Responsibility",
+          "severity": "Moderate",
+          "description": "His high conscientiousness and sense of duty can lead him to take on too much responsibility, coupled with potential difficulty in delegating effectively, increasing his risk for stress and burnout."
+        },
+        {
+          "factor": "Interpersonal Communication Gaps",
+          "severity": "Low",
+          "description": "His direct communication style and potential for overlooking emotional nuances could occasionally lead to misunderstandings or strain professional relationships with individuals who require more empathetic or nuanced interaction."
+        },
+        {
+          "factor": "Resistance to Unproven Innovation",
+          "severity": "Moderate",
+          "description": "While beneficial for stability, an inherent skepticism towards unproven or speculative investment opportunities could lead to a conservative portfolio that might underperform during periods of aggressive growth in emerging sectors."
+        }
+      ],
+      "dataSources": [
+        {
+          "type": "manual",
+          "name": "User Provided Context",
+          "description": "Target name: Joshua Barone. Context: Reno, NV financial services."
+        },
+        {
+          "type": "inference",
+          "name": "Psychological Profiling AI",
+          "description": "Inferred personality traits, behavioral patterns, communication style, values, motivations, strengths, weaknesses, decision-making, emotional profile, hobbies, demographics, insights, and risk factors based on typical characteristics associated with individuals in financial services roles within a structured, analytical framework (ESTJ personality type)."
+        }
+      ],
+      "confidence": 65
+    },
+    "timestamp": "2025-12-03T19:38:24.961Z",
+    "agentName": "Phronesis Digital Research Architect"
+  },
+  {
     "id": "cc38054e-7049-4484-90fc-c1bd96868ba5",
     "profileDefinition": "Psychological Profile",
     "targetType": "person",

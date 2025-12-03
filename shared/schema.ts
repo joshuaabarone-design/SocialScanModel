@@ -138,7 +138,7 @@ export const searchResultDataSchema = z.object({
     description: z.string(),
   })).optional(),
   dataSources: z.array(z.object({
-    type: z.string(), // 'file', 'social', 'url', 'manual', 'inference'
+    type: z.string(), // 'web', 'file', 'social', 'url', 'manual', 'inference'
     name: z.string(),
     description: z.string().optional(),
   })).optional(),

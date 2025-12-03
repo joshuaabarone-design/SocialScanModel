@@ -1,254 +1,242 @@
 {
-  "id": "cc38054e-7049-4484-90fc-c1bd96868ba5",
+  "id": "8591c462-7812-4a1f-bfec-125608f2e3c6",
   "profileDefinition": "Psychological Profile",
   "targetType": "person",
-  "targetName": "Jeff Bezos",
+  "targetName": "Mark Zuckerberg",
   "results": {
     "personality": {
       "traits": [
         {
           "trait": "Visionary",
           "score": 95,
-          "description": "Exhibits an unparalleled ability to foresee future trends and invest in long-term, high-risk, high-reward ventures that often transform industries. His focus extends decades into the future, as evidenced by Amazon's growth and Blue Origin."
+          "description": "Demonstrates a strong capacity to envision future technological landscapes, such as the metaverse, and dedicate significant resources to their realization, often years in advance of widespread adoption."
         },
         {
-          "trait": "Conscientiousness",
+          "trait": "Analytical",
           "score": 90,
-          "description": "Demonstrates extreme diligence, discipline, and a meticulous attention to detail in his work. Known for setting incredibly high standards for himself and his teams, pushing for operational excellence and relentless execution."
+          "description": "Exhibits a logical, data-driven approach to problem-solving and decision-making, deeply rooted in his background as a programmer and evident in his business strategies."
         },
         {
-          "trait": "Extroversion",
-          "score": 70,
-          "description": "While deeply analytical and capable of intense focus, he is also a highly public figure who thrives in presenting his vision, leading large organizations, and engaging in strategic discussions. He draws energy from impactful external interactions."
+          "trait": "Introverted",
+          "score": 80,
+          "description": "Tends to be reserved and focused on internal projects and ideas, often appearing less charismatic or outwardly expressive in public settings compared to his intense internal drive."
         },
         {
-          "trait": "Openness to Experience",
-          "score": 90,
-          "description": "Highly innovative and intellectually curious, consistently embracing new ideas, technologies, and business models. He encourages experimentation and tolerates failure as a necessary component of groundbreaking progress."
+          "trait": "Determined",
+          "score": 92,
+          "description": "Shows immense persistence and unwavering focus in pursuing long-term goals, exemplified by his dedication to Facebook from its inception and his leadership through numerous challenges."
         },
         {
-          "trait": "Agreeableness",
-          "score": 35,
-          "description": "Often perceived as demanding, intensely competitive, and sometimes ruthless in business dealings. While capable of charm, his priority is often achieving ambitious goals, which can override interpersonal considerations. Known for a tough, data-driven approach."
-        },
-        {
-          "trait": "Emotional Stability",
+          "trait": "Controlling",
           "score": 85,
-          "description": "Displays significant resilience and composure under pressure. He is known for maintaining a calm demeanor even in the face of significant challenges, criticism, or setbacks, indicating high emotional regulation."
+          "description": "Maintains a strong desire for control over his ventures, retaining majority shares in Meta Platforms and actively guiding the company's strategic direction."
         }
       ],
-      "typeCode": "ENTJ",
-      "typeLabel": "The Commander",
-      "summary": "Jeff Bezos embodies the ENTJ personality type, characterized by bold vision, strategic thinking, and decisive leadership. He is a natural commander, driven by a powerful desire to innovate, build, and achieve long-term, transformative goals. His extroverted nature allows him to articulate his grand visions compellingly, while his intuitive and thinking preferences enable him to synthesize complex information, identify disruptive opportunities, and make logical, often contrarian, decisions. He exhibits high conscientiousness, demanding excellence and efficiency, but his lower agreeableness score suggests a willingness to make tough choices and prioritize objectives over immediate relational harmony. He is highly open to new ideas and remarkably resilient in the face of adversity, consistently pushing boundaries in technology and commerce."
+      "typeCode": "INTJ",
+      "typeLabel": "The Architect",
+      "summary": "Mark Zuckerberg embodies the 'Architect' personality type, characterized by a potent combination of introverted intuition, logical thinking, and decisive judgment. He is a strategic visionary who thrives on solving complex problems and building innovative systems, driven by a long-term perspective and an intense focus on execution. While deeply analytical and highly independent, he may struggle with spontaneous emotional expression or engaging in purely social interactions, preferring to connect through shared intellectual pursuits or the platforms he creates. His ambition is often channeled into creating large-scale impact and maintaining significant influence over his creations."
     },
     "behavioral": {
       "patterns": [
-        "Obsessive focus on customer experience and satisfaction, often at the expense of short-term profit.",
-        "Long-term strategic planning, consistently investing in initiatives with multi-year or multi-decade payoff horizons.",
-        "High standards and expectations for employees, fostering a culture of intense performance and innovation.",
-        "Willingness to take significant, calculated risks, embracing failure as a learning opportunity.",
-        "Data-driven decision-making, emphasizing metrics and analytical rigor.",
-        "Contrarian thinking, often going against conventional wisdom."
+        "Demonstrates a consistent pattern of intense focus on software development and large-scale technological projects from a young age.",
+        "Exhibits a high degree of entrepreneurial drive, willing to take significant risks (e.g., dropping out of Harvard) to pursue his vision.",
+        "Consistently seeks to expand and control technological ecosystems, evident in Meta's acquisitions and strategic shifts.",
+        "Engages in long-term strategic planning, often investing heavily in future technologies like the metaverse.",
+        "Shows resilience in the face of public scrutiny and legal challenges, maintaining his strategic course."
       ],
-      "socialActivity": "Primarily business-focused public engagements; limited personal social media presence; known for hosting exclusive, high-level strategy sessions and events. Maintains a relatively private personal life despite his public profile.",
-      "lifestyle": "Luxurious but often described as disciplined, including a strong emphasis on physical fitness. His personal interests extend to ambitious projects like space exploration (Blue Origin), reflecting his visionary nature. Divorced but maintains family relationships. Known for early morning routines and prioritizing sleep."
+      "socialActivity": "Co-founded and leads the world's largest social media platform, yet his personal public persona often appears reserved and focused on technical or business aspects. His social interactions are primarily through formal channels, corporate announcements, or curated social media posts rather than spontaneous personal sharing.",
+      "lifestyle": "Indicates a high-net-worth individual with a focus on work, innovation, and philanthropy through the Chan Zuckerberg Initiative. Despite immense wealth, his public image often suggests a relatively understated personal style, prioritizing function and focus over ostentation. Family life with spouse Priscilla Chan and three children is also a core component."
     },
     "communication": {
-      "style": "Direct, Analytical, and Visionary",
+      "style": "Analytical",
       "preferredChannels": [
-        "Written memos (narrative documents for meetings)",
-        "Public keynotes and presentations (e.g., annual shareholder letters, re:MARS conferences)",
-        "Internal leadership meetings",
-        "Interviews with major media outlets"
+        "Corporate keynotes and presentations (e.g., Meta Connect)",
+        "Official social media posts (Facebook, Instagram)",
+        "Interviews with technology-focused media",
+        "Formal statements and congressional testimonies"
       ],
       "strengths": [
-        "Clarity and conciseness, especially in written form.",
-        "Ability to articulate complex, long-term visions simply and persuasively.",
-        "Strong command of data and logical reasoning to support arguments.",
-        "Inspiring and motivating when discussing future possibilities.",
-        "Assertive and decisive."
+        "Articulates complex technical visions clearly",
+        "Direct and to-the-point when conveying information",
+        "Capable of logical argumentation",
+        "Consistent in messaging regarding long-term company goals"
       ],
       "challenges": [
-        "Can be perceived as overly critical or demanding due to high standards.",
-        "May lack overt warmth or empathy in direct business communication.",
-        "Can be intimidating to those who are not prepared or cannot meet his intellectual rigor.",
-        "Occasionally uses aggressive rhetoric in competitive contexts."
+        "Can be perceived as lacking emotional warmth or empathy in public discourse",
+        "Struggles with spontaneous, emotionally charged public interactions",
+        "Communication style can sometimes exacerbate public relations issues due to its directness"
       ]
     },
     "valuesAndMotivations": {
       "coreValues": [
-        "Customer Obsession",
-        "Long-Term Thinking",
-        "Innovation and Invention",
-        "Operational Excellence",
-        "High Standards",
-        "Ownership",
-        "Frugality (especially in early stages)"
+        "Innovation and technological advancement",
+        "Connection and community (through digital platforms)",
+        "Control and autonomy over his creations",
+        "Impact and scale",
+        "Efficiency and logic"
       ],
       "primaryMotivators": [
-        "Legacy and Impact (e.g., transforming commerce, advancing space travel)",
-        "Problem Solving on a Grand Scale",
-        "Pushing the Boundaries of Technology and Human Endeavor",
-        "Achieving Market Dominance and Enduring Value Creation",
-        "Intellectual Challenge"
+        "Building and creating large-scale, impactful technologies",
+        "Realizing a grand, futuristic vision (e.g., the metaverse)",
+        "Maintaining leadership and influence in the tech industry",
+        "Solving complex technical and societal problems",
+        "Philanthropic efforts through CZI to advance human potential"
       ],
       "fears": [
-        "Stagnation and Complacency",
-        "Irrelevance or Failure to Adapt",
-        "Losing Competitive Edge",
-        "Short-Termism inhibiting long-term growth",
-        "Mediocrity"
+        "Loss of control over his companies or vision",
+        "Technological obsolescence or irrelevance",
+        "Failure to achieve his grand ambitions",
+        "Significant erosion of user trust or regulatory intervention that limits growth"
       ],
       "goals": [
-        "Expanding human presence in space for the benefit of Earth (Blue Origin's mission).",
-        "Ensuring Amazon's sustained innovation and market leadership.",
-        "Investing in and nurturing disruptive technologies.",
-        "Leaving a lasting, positive impact on society through his ventures and philanthropy."
+        "Connect the world through immersive digital experiences (e.g., the metaverse)",
+        "Expand Meta Platforms' global reach and technological capabilities",
+        "Drive philanthropic impact through the Chan Zuckerberg Initiative in science and education",
+        "Ensure Meta remains a leading force in future computing platforms"
       ]
     },
     "strengthsAndWeaknesses": {
       "strengths": [
         {
           "area": "Visionary Leadership",
-          "description": "Ability to see opportunities and build complex, future-proof businesses that redefine industries."
+          "description": "Possesses a rare ability to foresee future technological shifts and commit substantial resources to their development, guiding his organizations toward ambitious long-term goals."
         },
         {
-          "area": "Strategic Acumen",
-          "description": "Exceptional capability to develop and execute long-term strategies that withstand market fluctuations and competitive pressures."
+          "area": "Technical Prowess",
+          "description": "A skilled programmer from a young age, his deep understanding of technology allows him to make informed strategic decisions and lead tech-centric companies effectively."
         },
         {
-          "area": "Relentless Execution",
-          "description": "A deep drive to translate vision into tangible results, often through rigorous processes and high performance expectations."
+          "area": "Strategic Thinking",
+          "description": "Demonstrates exceptional strategic planning and execution, evident in Facebook's growth, acquisitions, and the pivot to Meta."
         },
         {
-          "area": "Customer Focus",
-          "description": "An unwavering dedication to understanding and serving customer needs, which has been a cornerstone of Amazon's success."
-        },
-        {
-          "area": "Risk Tolerance & Innovation",
-          "description": "Not afraid to make big bets and tolerate failure in the pursuit of groundbreaking innovation."
+          "area": "Resilience",
+          "description": "Exhibits remarkable fortitude in navigating intense public scrutiny, legal challenges, and business setbacks without wavering from his core vision."
         }
       ],
       "weaknesses": [
         {
-          "area": "Perceived Ruthlessness",
-          "description": "His intense focus on results and competitive drive can lead to a perception of being overly aggressive or unsympathetic, particularly in business negotiations and internal management."
+          "area": "Public Relations/Perception",
+          "description": "His direct and often unemotional communication style can lead to public misunderstandings, PR challenges, and a perception of detachment, particularly during crises."
         },
         {
-          "area": "Demanding Management Style",
-          "description": "High standards can sometimes translate into an overly demanding or unforgiving workplace culture for some employees."
+          "area": "Empathy in Public",
+          "description": "While likely empathetic in private, his public interactions often lack the overt emotional connection or nuanced understanding required to reassure a broad audience during sensitive discussions, especially concerning privacy or societal impact."
         },
         {
-          "area": "Impatience for Mediocrity",
-          "description": "Can show impatience with anything less than exceptional performance or innovative thinking."
-        },
-        {
-          "area": "Potential for Tunnel Vision",
-          "description": "While beneficial for focus, a strong vision can sometimes make him less receptive to alternative viewpoints that challenge core assumptions."
+          "area": "Control Orientation",
+          "description": "His strong desire for control, while a strength in execution, can sometimes lead to insularity or conflicts with stakeholders who desire more shared governance."
         }
       ],
       "growthAreas": [
-        "Cultivating greater public empathy in response to criticism.",
-        "Delegating more strategic decision-making to foster broader leadership.",
-        "Balancing aggressive competitive tactics with collaborative industry efforts (where beneficial)."
+        "Enhancing public emotional intelligence and empathetic communication",
+        "Fostering greater public trust through transparency and accountability initiatives",
+        "Developing more diverse leadership perspectives within his organizations",
+        "Addressing the societal implications of his technologies with greater proactive engagement"
       ]
     },
     "decisionMaking": {
-      "style": "Analytical, Decisive, and Contrarian",
+      "style": "Analytical",
       "riskTolerance": "High",
       "influencingFactors": [
-        "Customer data and feedback.",
-        "Long-term market trends and potential for disruption.",
-        "First principles thinking (breaking problems down to fundamental truths).",
-        "Competitive landscape and potential for market leadership.",
-        "Opportunity for scale and compounding returns."
+        "Long-term technological vision and potential impact",
+        "Data and analytical insights",
+        "Scalability and global reach",
+        "Competitive landscape and market opportunities",
+        "Personal conviction regarding the future of connectivity"
       ]
     },
     "emotionalProfile": {
-      "emotionalIntelligence": "Moderate-High",
-      "stressResponse": "Highly resilient and composed. Tends to channel stress into focused problem-solving and strategic thinking. Rarely shows outward signs of panic or distress, maintaining an unflappable demeanor.",
+      "emotionalIntelligence": "Moderate-to-High",
+      "stressResponse": "Appears to respond to stress with a calm, analytical demeanor, often doubling down on his vision and focusing on problem-solving. May internalize stress but publicly maintains composure and logical arguments.",
       "copingMechanisms": [
-        "Intense focus on work and problem-solving.",
-        "Physical exercise and fitness.",
-        "Strategic retreats and focused thinking periods.",
-        "Investing energy into passion projects like Blue Origin."
+        "Intensive focus on work and problem-solving",
+        "Retreating into technical projects",
+        "Exercising and maintaining physical fitness",
+        "Spending time with family"
       ],
       "triggers": [
-        "Inefficiency and waste.",
-        "Short-term thinking or decision-making.",
-        "Complacency or resistance to change.",
-        "Direct competitive threats to market position.",
-        "Misinformation or lack of data in discussions."
+        "Threats to his control or ownership of his ventures",
+        "Significant privacy breaches or scandals affecting his platforms",
+        "Direct challenges to his vision or technological direction",
+        "Public criticism that questions his fundamental intentions or competence"
       ]
     },
     "hobbies": [
       {
-        "name": "Space Exploration (Blue Origin)",
-        "confidence": 99
+        "name": "Computer Programming",
+        "confidence": 98
       },
       {
-        "name": "Physical Fitness",
+        "name": "Fencing",
         "confidence": 85
-      },
-      {
-        "name": "Long-term Future Planning",
-        "confidence": 90
-      },
-      {
-        "name": "Boating / Yachts",
-        "confidence": 70
       }
     ],
     "demographics": {
-      "ageRange": "55-65",
-      "education": "Bachelor of Science in Engineering (Electrical Engineering and Computer Science) from Princeton University",
-      "incomeRange": "Billionaire",
-      "location": "Primarily Seattle, Washington (historically); also Florida/Texas (Blue Origin ties), various properties globally.",
-      "occupation": "Founder and Executive Chairman of Amazon, Founder and CEO of Blue Origin, Venture Capitalist"
+      "ageRange": "40-45",
+      "education": "Harvard University (dropped out), Phillips Exeter Academy, Ardsley High School",
+      "incomeRange": "Billionaire (>$200 billion net worth)",
+      "location": "White Plains, New York (born); Dobbs Ferry, New York (raised); likely based in California for Meta HQ.",
+      "occupation": "Co-founder, Chairman, and CEO of Meta Platforms; Co-founder and Co-CEO of Chan Zuckerberg Initiative"
     },
     "insights": [
-      "His 'Day 1' philosophy is a constant reminder to maintain startup agility and innovation, guarding against corporate bureaucracy.",
-      "Bezos's ability to combine visionary thinking with meticulous execution is a key differentiator.",
-      "His focus on customer experience over competitors is a core strategy that drives long-term success.",
-      "The use of written memos (six-page narratives) in meetings is a deliberate technique to foster deeper analysis and critical thinking.",
-      "His willingness to embrace uncomfortable truths and make unpopular decisions is a hallmark of his leadership."
+      "Mark Zuckerberg is fundamentally a builder and a visionary driven by an internal compass for technological evolution. He is most effective when given the autonomy to pursue his long-term visions.",
+      "His decision-making is heavily influenced by data and future-oriented potential, making him less swayed by short-term public opinion or emotional appeals.",
+      "While his public image often suggests a lack of social acumen, his ability to build a global communication empire and philanthropic initiative indicates a powerful, albeit unconventional, understanding of human connection and societal impact.",
+      "Understanding his 'Architect' personality type is key to predicting his responses to challenges: he will likely analyze, strategize, and double down on his core vision rather than yield to external pressures for fundamental changes to his technological direction.",
+      "To engage effectively, focus on logical arguments, present data, and frame proposals within the context of long-term impact and scalable solutions."
     ],
     "riskFactors": [
       {
-        "factor": "Reputational Damage from Business Practices",
-        "severity": "Moderate",
-        "description": "Amazon's past labor practices, aggressive competitive tactics, and market dominance have led to significant public scrutiny and regulatory challenges, potentially impacting his personal reputation."
-      },
-      {
-        "factor": "High Standards leading to Burnout/Turnover",
-        "severity": "Low",
-        "description": "His demanding leadership style and high expectations, while driving innovation, could contribute to a high-pressure environment that some employees find unsustainable, potentially leading to burnout or turnover in certain sectors of his organizations."
-      },
-      {
-        "factor": "Political & Regulatory Scrutiny",
+        "factor": "Public Perception & Trust Deficit",
         "severity": "High",
-        "description": "As one of the world's wealthiest individuals and leader of influential companies, he faces intense governmental and public scrutiny regarding monopolies, data privacy, and influence, posing ongoing legal and political risks."
+        "description": "Historical issues with user privacy, data handling, and content moderation have created a significant trust deficit, leading to ongoing public and media scrutiny, which can impact user growth and regulatory standing."
       },
       {
-        "factor": "Concentration of Influence",
-        "severity": "Low",
-        "description": "His significant influence over major industries (e-commerce, cloud computing, space) concentrates power, which could be viewed as a systemic risk by some, though mitigated by his step down as Amazon CEO."
+        "factor": "Regulatory Scrutiny & Antitrust Concerns",
+        "severity": "High",
+        "description": "Meta Platforms' dominant market position and influence attract constant attention from regulators globally, posing risks of fines, forced divestitures, or restrictions on business practices."
+      },
+      {
+        "factor": "Monopolistic Tendencies",
+        "severity": "Moderate",
+        "description": "A drive for control and market dominance could lead to accusations of monopolistic behavior, stifling competition and innovation in the broader tech ecosystem."
+      },
+      {
+        "factor": "Emotional Disconnect in Crisis",
+        "severity": "Moderate",
+        "description": "His analytical communication style, while effective for business, can be perceived as lacking empathy during crises involving user harm or societal impact, potentially alienating stakeholders."
       }
     ],
     "dataSources": [
       {
-        "type": "manual",
-        "name": "User Provided Context",
-        "description": "Target identification (Jeff Bezos) and roles (Founder of Amazon, Blue Origin)."
+        "type": "web",
+        "name": "Wikipedia - Mark Zuckerberg",
+        "description": "Biography, education, career milestones, wealth, family, and key events."
+      },
+      {
+        "type": "web",
+        "name": "Biography.com - Mark Zuckerberg",
+        "description": "Early life, education, founding of Facebook, Meta, and personal details."
+      },
+      {
+        "type": "web",
+        "name": "Britannica.com - Mark Zuckerberg",
+        "description": "Role as co-founder and CEO of Facebook/Meta Platforms."
+      },
+      {
+        "type": "web",
+        "name": "Press.farm - Who Is Mark Zuckerberg? A Comprehensive Biography",
+        "description": "Detailed biography covering early life, career, influences, and personality."
       },
       {
         "type": "inference",
-        "name": "Public Knowledge & Historical Data",
-        "description": "Analysis of Jeff Bezos's public statements, actions, business strategies, interviews, books, articles, and biographical information spanning his career at Amazon and Blue Origin."
+        "name": "Phronesis AI Analysis",
+        "description": "Derivations of personality type, traits, communication style, values, strengths/weaknesses, decision-making, emotional profile, insights, and risk factors based on textual data analysis and established psychological profiling principles."
       }
     ],
-    "confidence": 98
+    "confidence": 92
   },
-  "timestamp": "2025-12-03T19:36:56.428Z",
+  "timestamp": "2025-12-03T19:44:09.404Z",
   "agentName": "Phronesis Digital Research Architect"
 }

@@ -15,7 +15,7 @@ import {
   ArrowLeft, Download, Share2, Brain, TrendingUp, Users, Sparkles, 
   Loader2, CheckCircle2, AlertCircle, Clock, FileJson, FileText, ChevronDown,
   MessageSquare, Heart, Target, Scale, Zap, AlertTriangle,
-  ThumbsUp, ThumbsDown, TrendingDown, Database, FileUp, Link, User, Lightbulb
+  ThumbsUp, ThumbsDown, TrendingDown, Database, FileUp, Link, User, Lightbulb, Globe
 } from "lucide-react";
 import type { SearchResult, SearchResultData } from "@shared/schema";
 
@@ -799,6 +799,7 @@ export default function SearchResults() {
                     {data.dataSources.map((source, index) => (
                       <div key={index} className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
                         <div className="mt-0.5">
+                          {source.type === 'web' && <Globe className="h-4 w-4 text-cyan-500" />}
                           {source.type === 'file' && <FileUp className="h-4 w-4 text-blue-500" />}
                           {source.type === 'url' && <Link className="h-4 w-4 text-green-500" />}
                           {source.type === 'social' && <User className="h-4 w-4 text-purple-500" />}

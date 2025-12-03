@@ -1,6 +1,14 @@
 // Using Replit's AI Integrations for Gemini - javascript_gemini_ai_integrations
 import { GoogleGenAI, Type } from "@google/genai";
 import type { SearchRequest, SearchResultData } from '@shared/schema';
+import { searchAndScrapeTarget, formatWebSourcesForAgent, type ScrapedData } from './webScraper';
+
+// Store scraped data for including in results
+let lastScrapedData: ScrapedData | null = null;
+
+export function getLastScrapedData(): ScrapedData | null {
+  return lastScrapedData;
+}
 
 const ai = new GoogleGenAI({
   apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
@@ -85,10 +93,29 @@ Return your analysis in the following JSON format:
   "confidence": 0-100
 }`;
 
+  // Perform web research on the target
+  let scrapedData: ScrapedData | null = null;
+  try {
+    scrapedData = await searchAndScrapeTarget(
+      request.targetName,
+      request.targetType,
+      request.additionalInfo
+    );
+    lastScrapedData = scrapedData;
+  } catch (error) {
+    console.error('Web scraping failed, continuing without web data:', error);
+    lastScrapedData = null;
+  }
+
   let userPrompt = `Perform a comprehensive psychological and behavioral analysis of the following ${request.targetType}:
 
 Target: ${request.targetName}
 ${request.additionalInfo ? `Additional Context: ${request.additionalInfo}` : ''}`;
+
+  // Add web research data
+  if (scrapedData && scrapedData.combinedContent) {
+    userPrompt += formatWebSourcesForAgent(scrapedData);
+  }
 
   if (request.fileContent) {
     userPrompt += `\n\nUploaded Data (${request.fileName}):\n${request.fileContent.slice(0, 8000)}`;
@@ -108,7 +135,7 @@ ${request.additionalInfo ? `Additional Context: ${request.additionalInfo}` : ''}
 - Emotional intelligence profile
 - Potential risk factors with severity levels
 - Actionable insights
-- Data sources used (list each source type: 'file' for uploaded files, 'url' for cited URLs, 'manual' for user-provided info, 'inference' for AI-derived insights)`;
+- Data sources used (list each source type: 'web' for web research, 'file' for uploaded files, 'url' for cited URLs, 'manual' for user-provided info, 'inference' for AI-derived insights)`;
 
   try {
     const response = await ai.models.generateContent({
