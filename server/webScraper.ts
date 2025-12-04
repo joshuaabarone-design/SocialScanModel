@@ -40,29 +40,16 @@ const ENTITY_SEARCH_CATEGORIES = [
   { category: 'achievements', query: 'achievements awards recognition' },
 ];
 
-// Google Custom Search API configuration
-const GOOGLE_API_KEY = process.env.GOOGLE_SEARCH_API_KEY;
-const GOOGLE_CSE_ID = process.env.GOOGLE_SEARCH_ENGINE_ID;
-
 export async function searchAndScrapeTarget(
   targetName: string,
   targetType: 'person' | 'entity',
   additionalContext?: string
 ): Promise<ScrapedData> {
-  const categories = targetType === 'person' ? PERSON_SEARCH_CATEGORIES : ENTITY_SEARCH_CATEGORIES;
   const allResults: WebSearchResult[] = [];
   
   console.log(`🔍 Starting comprehensive web research for: ${targetName}`);
   
-  // Check if Google Search API is configured
-  const useGoogleSearch = GOOGLE_API_KEY && GOOGLE_CSE_ID;
-  if (useGoogleSearch) {
-    console.log(`🔎 Using Google Custom Search API`);
-  } else {
-    console.log(`⚠️ Google Search API not configured - using fallback sources`);
-  }
-  
-  // Primary source: Wikipedia (always reliable and free)
+  // Primary source: Wikipedia (most reliable and detailed)
   let wikipedia: string | undefined;
   try {
     wikipedia = await fetchWikipediaContent(targetName);
@@ -73,52 +60,35 @@ export async function searchAndScrapeTarget(
     console.error('Wikipedia fetch failed:', error);
   }
 
-  // Google Search for multiple categories
-  if (useGoogleSearch) {
-    for (const cat of categories) {
-      try {
-        const searchQuery = `${targetName} ${cat.query}`;
-        const results = await googleCustomSearch(searchQuery, cat.category);
-        if (results.length > 0) {
-          console.log(`🔎 Google found ${results.length} results for "${cat.category}"`);
-          allResults.push(...results);
-        }
-        // Respect rate limits - Google allows 100 queries/day on free tier
-        await delay(200);
-      } catch (error) {
-        console.error(`Google search failed for "${cat.category}":`, error);
-      }
+  // DuckDuckGo Instant Answer API (free, no auth required)
+  try {
+    const ddgResults = await fetchDuckDuckGoInstantAnswer(targetName);
+    if (ddgResults.length > 0) {
+      console.log(`🦆 DuckDuckGo found ${ddgResults.length} related topics`);
+      allResults.push(...ddgResults);
     }
-  } else {
-    // Fallback: DuckDuckGo Instant Answer API
-    try {
-      const ddgResults = await fetchDuckDuckGoInstantAnswer(targetName);
-      if (ddgResults.length > 0) {
-        console.log(`🦆 DuckDuckGo found ${ddgResults.length} related topics`);
-        allResults.push(...ddgResults);
-      }
-    } catch (error) {
-      console.error('DuckDuckGo API failed:', error);
+  } catch (error) {
+    console.error('DuckDuckGo API failed:', error);
+  }
+  
+  // Wikidata for structured facts
+  try {
+    const wikidataResults = await fetchWikidataInfo(targetName);
+    if (wikidataResults) {
+      allResults.push({
+        title: `${targetName} - Wikidata Facts`,
+        url: `https://www.wikidata.org/wiki/Special:Search?search=${encodeURIComponent(targetName)}`,
+        snippet: wikidataResults.substring(0, 500),
+        content: wikidataResults,
+        category: 'facts'
+      });
+      console.log(`📊 Wikidata facts retrieved`);
     }
-    
-    // Fallback: Wikidata for structured facts
-    try {
-      const wikidataResults = await fetchWikidataInfo(targetName);
-      if (wikidataResults) {
-        allResults.push({
-          title: `${targetName} - Wikidata Facts`,
-          url: `https://www.wikidata.org/wiki/Special:Search?search=${encodeURIComponent(targetName)}`,
-          snippet: wikidataResults.substring(0, 500),
-          content: wikidataResults,
-          category: 'facts'
-        });
-      }
-    } catch (error) {
-      // Ignore Wikidata errors
-    }
+  } catch (error) {
+    // Ignore Wikidata errors
   }
 
-  // Always try Google News RSS (free)
+  // News from RSS feeds (free)
   try {
     const newsResults = await fetchGoogleNewsRSS(targetName);
     if (newsResults.length > 0) {
@@ -159,51 +129,6 @@ export async function searchAndScrapeTarget(
 
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function googleCustomSearch(query: string, category: string): Promise<WebSearchResult[]> {
-  if (!GOOGLE_API_KEY || !GOOGLE_CSE_ID) {
-    return [];
-  }
-  
-  try {
-    const url = new URL('https://www.googleapis.com/customsearch/v1');
-    url.searchParams.set('key', GOOGLE_API_KEY);
-    url.searchParams.set('cx', GOOGLE_CSE_ID);
-    url.searchParams.set('q', query);
-    url.searchParams.set('num', '5'); // Get 5 results per category
-    
-    const response = await fetch(url.toString(), {
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`Google API error (${response.status}):`, errorText);
-      return [];
-    }
-    
-    const data = await response.json();
-    const results: WebSearchResult[] = [];
-    
-    if (data.items && Array.isArray(data.items)) {
-      data.items.forEach((item: any) => {
-        results.push({
-          title: item.title || '',
-          url: item.link || '',
-          snippet: item.snippet || '',
-          category
-        });
-      });
-    }
-    
-    return results;
-  } catch (error) {
-    console.error('Google Custom Search error:', error);
-    return [];
-  }
 }
 
 async function fetchDuckDuckGoInstantAnswer(query: string): Promise<WebSearchResult[]> {
