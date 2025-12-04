@@ -443,6 +443,11 @@ function deduplicateResults(results: WebSearchResult[]): WebSearchResult[] {
 
 async function enrichResultsWithContent(results: WebSearchResult[]): Promise<WebSearchResult[]> {
   const enriched: WebSearchResult[] = [];
+  const discoveredUrls: Map<string, { url: string; anchorText: string; sourceCategory: string }> = new Map();
+  const processedUrls = new Set<string>();
+  
+  // Mark all initial URLs as processed
+  results.forEach(r => processedUrls.add(normalizeUrl(r.url)));
   
   for (const result of results) {
     if (result.content && result.content.length > 200) {
@@ -464,17 +469,251 @@ async function enrichResultsWithContent(results: WebSearchResult[]): Promise<Web
         continue;
       }
 
-      const content = await fetchPageContent(result.url);
+      const { content, extractedUrls } = await fetchPageContentWithUrls(result.url);
       enriched.push({
         ...result,
         content: content || result.snippet
       });
+      
+      // Collect discovered URLs for follow-up
+      if (extractedUrls) {
+        extractedUrls.forEach(({ url, anchorText }) => {
+          const normalizedUrl = normalizeUrl(url);
+          if (!processedUrls.has(normalizedUrl) && !discoveredUrls.has(normalizedUrl)) {
+            discoveredUrls.set(normalizedUrl, { 
+              url, 
+              anchorText, 
+              sourceCategory: result.category || 'discovered' 
+            });
+          }
+        });
+      }
     } catch (error) {
       enriched.push(result);
     }
   }
   
+  // Follow discovered URLs (limit to top 10 most promising)
+  if (discoveredUrls.size > 0) {
+    console.log(`🔗 Following ${Math.min(discoveredUrls.size, 10)} discovered URL leads...`);
+    const urlsToFollow = Array.from(discoveredUrls.values()).slice(0, 10);
+    
+    for (const { url, anchorText, sourceCategory } of urlsToFollow) {
+      try {
+        const content = await fetchPageContent(url);
+        if (content && content.length > 300) {
+          enriched.push({
+            title: anchorText || extractTitleFromUrl(url),
+            url,
+            snippet: content.substring(0, 300) + '...',
+            content,
+            category: sourceCategory
+          });
+          console.log(`  ✅ Retrieved content from: ${url.substring(0, 60)}...`);
+        }
+      } catch (error) {
+        // Skip failed URLs
+      }
+    }
+  }
+  
   return enriched;
+}
+
+function normalizeUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname + parsed.pathname.replace(/\/$/, '').toLowerCase();
+  } catch {
+    return url.toLowerCase();
+  }
+}
+
+function extractTitleFromUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const path = parsed.pathname.split('/').filter(p => p).pop() || '';
+    return path.replace(/[-_]/g, ' ').replace(/\.\w+$/, '') || parsed.hostname;
+  } catch {
+    return url;
+  }
+}
+
+async function fetchPageContentWithUrls(url: string): Promise<{ content: string | null; extractedUrls: Array<{ url: string; anchorText: string }> | null }> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      }
+    });
+    
+    clearTimeout(timeout);
+
+    if (!response.ok) return { content: null, extractedUrls: null };
+    
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('text/html')) return { content: null, extractedUrls: null };
+
+    const html = await response.text();
+    const dom = new JSDOM(html);
+    const document = dom.window.document;
+    
+    // Extract URLs before cleaning the document
+    const extractedUrls = extractRelevantUrls(document, url);
+    
+    const removeSelectors = [
+      'script', 'style', 'nav', 'footer', 'header', 'aside', 'noscript',
+      '.ad', '.advertisement', '.sidebar', '.menu', '.navigation',
+      '.cookie', '.popup', '.modal', '.banner', 'form', 'iframe'
+    ];
+    removeSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => el.remove());
+    });
+    
+    const contentSelectors = [
+      'article', 'main', '.article-content', '.post-content', 
+      '.entry-content', '.content', '#content', '.article'
+    ];
+    
+    let mainContent: Element | null = null;
+    for (const selector of contentSelectors) {
+      mainContent = document.querySelector(selector);
+      if (mainContent && mainContent.textContent && mainContent.textContent.length > 300) {
+        break;
+      }
+    }
+    
+    if (!mainContent) mainContent = document.body;
+    
+    const paragraphs = mainContent.querySelectorAll('p, h1, h2, h3, h4, li');
+    const textParts: string[] = [];
+    
+    paragraphs.forEach(el => {
+      const text = el.textContent?.trim();
+      if (text && text.length > 40) {
+        textParts.push(text);
+      }
+    });
+    
+    let text = textParts.join('\n\n').replace(/\s+/g, ' ').replace(/\n\s*\n\s*\n/g, '\n\n').trim();
+    
+    if (text.length > 5000) {
+      text = text.substring(0, 5000) + '...';
+    }
+    
+    return { 
+      content: text.length > 200 ? text : null,
+      extractedUrls
+    };
+  } catch (error) {
+    return { content: null, extractedUrls: null };
+  }
+}
+
+function extractRelevantUrls(document: Document, sourceUrl: string): Array<{ url: string; anchorText: string }> {
+  const urls: Array<{ url: string; anchorText: string }> = [];
+  const seenUrls = new Set<string>();
+  
+  // Domains to skip
+  const skipDomains = [
+    'facebook.com', 'twitter.com', 'x.com', 'instagram.com', 
+    'linkedin.com', 'youtube.com', 'tiktok.com', 'pinterest.com',
+    'reddit.com', 'google.com', 'amazon.com', 'apple.com',
+    'microsoft.com', 'paypal.com', 'ebay.com'
+  ];
+  
+  // File extensions to skip
+  const skipExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.gif', '.svg', '.mp4', '.mp3', '.zip', '.exe'];
+  
+  // Keywords that suggest valuable content links
+  const relevantKeywords = [
+    'biography', 'about', 'profile', 'career', 'interview', 'story',
+    'history', 'life', 'background', 'who', 'personality', 'style',
+    'leadership', 'vision', 'mission', 'philosophy', 'quotes',
+    'opinion', 'view', 'statement', 'news', 'article', 'feature'
+  ];
+  
+  const links = document.querySelectorAll('a[href]');
+  
+  links.forEach(link => {
+    try {
+      const href = link.getAttribute('href');
+      if (!href) return;
+      
+      // Resolve relative URLs
+      let fullUrl: string;
+      try {
+        fullUrl = new URL(href, sourceUrl).href;
+      } catch {
+        return;
+      }
+      
+      // Skip already seen
+      if (seenUrls.has(fullUrl)) return;
+      
+      // Skip non-http
+      if (!fullUrl.startsWith('http')) return;
+      
+      // Skip blocked domains
+      if (skipDomains.some(d => fullUrl.includes(d))) return;
+      
+      // Skip files
+      if (skipExtensions.some(ext => fullUrl.toLowerCase().endsWith(ext))) return;
+      
+      // Skip same domain navigation/utility links
+      let isSameDomain = false;
+      try {
+        isSameDomain = new URL(fullUrl).hostname === new URL(sourceUrl).hostname;
+      } catch {
+        return; // Invalid URL
+      }
+      if (isSameDomain) {
+        // Only follow same-domain links that look like articles
+        if (fullUrl.includes('/tag/') || fullUrl.includes('/category/') || 
+            fullUrl.includes('/page/') || fullUrl.includes('/search') ||
+            fullUrl.includes('/login') || fullUrl.includes('/signup') ||
+            fullUrl.includes('/contact') || fullUrl.includes('/privacy') ||
+            fullUrl.includes('/terms') || fullUrl.includes('/cookie')) {
+          return;
+        }
+      }
+      
+      const anchorText = link.textContent?.trim() || '';
+      const urlLower = fullUrl.toLowerCase();
+      const anchorLower = anchorText.toLowerCase();
+      
+      // Prioritize links with relevant keywords
+      const isRelevant = relevantKeywords.some(kw => 
+        urlLower.includes(kw) || anchorLower.includes(kw)
+      );
+      
+      // Also accept links with substantial anchor text (likely article links)
+      const hasGoodAnchor = anchorText.length > 20 && anchorText.length < 200;
+      
+      if (isRelevant || hasGoodAnchor) {
+        seenUrls.add(fullUrl);
+        urls.push({ url: fullUrl, anchorText });
+      }
+    } catch {
+      // Skip malformed URLs
+    }
+  });
+  
+  // Sort by relevance (prefer links with relevant keywords)
+  return urls.sort((a, b) => {
+    const aScore = relevantKeywords.filter(kw => 
+      a.url.toLowerCase().includes(kw) || a.anchorText.toLowerCase().includes(kw)
+    ).length;
+    const bScore = relevantKeywords.filter(kw => 
+      b.url.toLowerCase().includes(kw) || b.anchorText.toLowerCase().includes(kw)
+    ).length;
+    return bScore - aScore;
+  }).slice(0, 20); // Keep top 20 most relevant
 }
 
 async function fetchPageContent(url: string): Promise<string | null> {
