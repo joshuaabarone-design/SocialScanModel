@@ -619,12 +619,12 @@ function extractRelevantUrls(document: Document, sourceUrl: string): Array<{ url
   const urls: Array<{ url: string; anchorText: string }> = [];
   const seenUrls = new Set<string>();
   
-  // Domains to skip
+  // Domains to skip entirely
   const skipDomains = [
     'facebook.com', 'twitter.com', 'x.com', 'instagram.com', 
-    'linkedin.com', 'youtube.com', 'tiktok.com', 'pinterest.com',
-    'reddit.com', 'google.com', 'amazon.com', 'apple.com',
-    'microsoft.com', 'paypal.com', 'ebay.com'
+    'youtube.com', 'tiktok.com', 'pinterest.com',
+    'reddit.com', 'google.com', 'amazon.com',
+    'paypal.com', 'ebay.com'
   ];
   
   // File extensions to skip
@@ -635,7 +635,8 @@ function extractRelevantUrls(document: Document, sourceUrl: string): Array<{ url
     'biography', 'about', 'profile', 'career', 'interview', 'story',
     'history', 'life', 'background', 'who', 'personality', 'style',
     'leadership', 'vision', 'mission', 'philosophy', 'quotes',
-    'opinion', 'view', 'statement', 'news', 'article', 'feature'
+    'opinion', 'view', 'statement', 'news', 'article', 'feature',
+    'company', 'employer', 'works', 'employment', 'job', 'position'
   ];
   
   const links = document.querySelectorAll('a[href]');
